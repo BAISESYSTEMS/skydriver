@@ -1,10 +1,10 @@
 {
-  "name": "opensky",
-  "productName": "Opensky",
+  "name": "skydriver",
+  "productName": "Skydriver",
   "version": "0.8.0",
   "private": true,
   "description": "Control your desktop by voice or text",
-  "author": "Saad Kamal and Opensky contributors",
+  "author": "Skydriver",
   "main": "app/main.js",
   "scripts": {
     "start": "node scripts/start.js",
@@ -14,35 +14,27 @@
     "smoke": "node scripts/start.js scripts/smoke.js",
     "check": "prettier --check app scripts test package.json && node --test",
     "audit:deps": "node scripts/check-dependencies.js && npm audit --include=dev --include=optional --include=peer --audit-level=moderate && npm audit signatures",
-    "dist:linux": "electron-builder --linux AppImage --x64 --publish never --config.appImage.artifactName='Opensky-${version}-linux-x64.${ext}' && electron-builder --linux tar.gz --x64 --publish never",
+    "dist:linux": "electron-builder --linux AppImage --x64 --publish never --config.appImage.artifactName='Skydriver-${version}-linux-x64.${ext}' && electron-builder --linux tar.gz --x64 --publish never",
     "test:chatgpt": "node scripts/start.js scripts/check-chatgpt.js",
     "test:gnome": "node scripts/start.js scripts/check-gnome.js",
     "test:gemini": "node scripts/check-gemini.js",
     "test:local": "node scripts/start.js scripts/check-local.js",
     "test:scroll": "node scripts/start.js scripts/check-scroll.js",
-    "results": "node scripts/results.js",
-    "post": "node scripts/post.js",
     "verify:mac": "bash scripts/verify-mac.sh",
     "assets": "node scripts/assets.js",
-    "demo-previews": "node scripts/start.js scripts/demo-previews.js",
-    "screenshots": "node scripts/start.js scripts/screenshots.js",
-    "costs": "node scripts/costs.js"
+    "costs": "node scripts/costs.js",
+    "tools:windows": "node scripts/prepare-windows.js",
+    "dist:windows": "node scripts/prepare-windows.js && electron-builder --win nsis --x64 --publish never"
   },
   "build": {
-    "appId": "app.opensky.desktop",
+    "appId": "app.skydriver.desktop",
     "files": [
       "app/**",
       "assets/**",
       "!node_modules/@tesseract.js-data/eng/4.0.0/**"
     ],
     "npmRebuild": false,
-    "publish": {
-      "provider": "generic",
-      "url": "https://github.com/saadkamal/opensky/releases/latest/download/",
-      "publisherName": [
-        "Monstar Lab Pte Ltd"
-      ]
-    },
+    "publish": null,
     "mac": {
       "target": [
         "zip",
@@ -55,7 +47,7 @@
         "\\.(pak|bin|dat|car|asar|icns)$"
       ],
       "extendInfo": {
-        "NSMicrophoneUsageDescription": "Opensky listens while voice control is active."
+        "NSMicrophoneUsageDescription": "Skydriver listens while voice control is active."
       },
       "files": [
         "app/**",
@@ -84,6 +76,16 @@
         "!node_modules/@tesseract.js-data/eng/4.0.0/**",
         "!node_modules/@koromix/koffi-darwin-*/**",
         "!node_modules/@koromix/koffi-linux-*/**"
+      ],
+      "asarUnpack": [
+        "app/WindowActions.exe"
+      ],
+      "icon": "assets/icon.ico",
+      "extraResources": [
+        {
+          "from": "packaging/tools/win32-x64",
+          "to": "tools"
+        }
       ]
     },
     "icon": "assets/icon.png",
@@ -97,7 +99,7 @@
         "tar.gz"
       ],
       "category": "Utility",
-      "executableName": "opensky",
+      "executableName": "skydriver",
       "files": [
         "app/**",
         "assets/**",
@@ -110,20 +112,23 @@
         "assets/icon.png"
       ]
     },
-    "artifactName": "Opensky-${version}-${os}-${arch}.${ext}",
+    "artifactName": "Skydriver-${version}-${os}-${arch}.${ext}",
     "extraResources": [
-      "LICENSE"
+      "LICENSE",
+      "THIRD-PARTY.txt"
     ],
     "compression": "normal",
     "toolsets": {
-      "nsis": "1.2.1"
+      "nsis": "0.0.0"
     },
     "nsis": {
       "oneClick": true,
       "perMachine": false,
       "packElevateHelper": false,
-      "artifactName": "Opensky-${version}-win-${arch}-Setup.exe"
-    }
+      "artifactName": "Skydriver-${version}-Setup.exe",
+      "shortcutName": "Skydriver"
+    },
+    "copyright": "MIT License, based on Opensky by Saad Kamal and contributors"
   },
   "devDependencies": {
     "@electron/asar": "4.3.4",
@@ -141,14 +146,6 @@
     "ws": "^8.23.2"
   },
   "license": "MIT",
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/saadkamal/opensky.git"
-  },
-  "homepage": "https://github.com/saadkamal/opensky",
-  "bugs": {
-    "url": "https://github.com/saadkamal/opensky/issues"
-  },
   "engines": {
     "node": ">=22.13.0"
   },
@@ -157,5 +154,11 @@
     "tar": "8.1.8",
     "minimatch@>=7": "11.0.13",
     "semver@7": "7.8.6"
+  },
+  "skydriver": true,
+  "homepage": "https://skydriver.pau1.cloud",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/BAISESYSTEMS/skydriver.git"
   }
 }

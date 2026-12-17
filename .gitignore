@@ -13,3 +13,6 @@ dist/
 *.key
 coverage/
 preferences.json
+packaging/tools/
+packaging/cache/
+app/WindowActions.exe

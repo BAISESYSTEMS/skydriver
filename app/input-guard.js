@@ -122,7 +122,44 @@ function waitForEnterRelease(held, options) {
   return waitForRelease(held, [13], options);
 }
 
+// Count four substantial alternating strokes along either axis. Track
+// extrema so that small reversals and sampling frequency do not count.
+function watchShake() {
+  let last;
+  const axes = ["x", "y"].map(() => ({
+    peak: 0,
+    position: 0,
+    direction: 0,
+    strokes: [],
+  }));
+  function sample(point, now = performance.now()) {
+    const prior = last;
+    last = point;
+    if (!prior) return false;
+    return axes.some((axis, i) => {
+      const key = i ? "y" : "x";
+      axis.position += point[key] - prior[key];
+      const delta = axis.position - axis.peak;
+      if (axis.direction * delta > 0) axis.peak = axis.position;
+      else if (Math.abs(delta) >= 100) {
+        axis.direction = Math.sign(delta);
+        axis.peak = axis.position;
+        axis.strokes = axis.strokes.filter((at) => now - at <= 850);
+        axis.strokes.push(now);
+        return axis.strokes.length >= 4;
+      }
+      return false;
+    });
+  }
+  // Exclude the app's own pointer jumps without erasing a physical shake.
+  sample.rebase = (point) => {
+    last = point;
+  };
+  return sample;
+}
+
 module.exports = {
+  watchShake,
   pointerMode,
   movedDuringAction,
   watchMovement,

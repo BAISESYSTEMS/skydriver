@@ -116,6 +116,9 @@ function loadBar(options = {}) {
     },
     prefs: { onboarded: true, wayland: false, provider: "chatgpt" },
     tr: (text) => text,
+    uiLanguage: "en",
+    translate: (_, text) => text,
+    branded: (text) => text,
     displayModel() {},
     openSettings() {},
   };

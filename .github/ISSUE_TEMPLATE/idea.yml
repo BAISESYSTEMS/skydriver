@@ -1,0 +1,17 @@
+name: Idea
+description: Suggest a feature, a design or a language.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like to do with Skydriver?
+      description: Describe the situation first, then your idea. Sketches are welcome. Please leave out private data.
+    validations:
+      required: true
+  - type: checkboxes
+    id: help
+    attributes:
+      label: Would you like to build it?
+      options:
+        - label: I'd like to work on this

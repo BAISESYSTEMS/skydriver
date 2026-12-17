@@ -18,16 +18,38 @@ const button = {
 };
 const view = (...controls) => ({ window: "private-window", controls });
 const noop = async () => {};
+
+test("routine skips prompts but stops on changed targets", async () => {
+  for (const step of [
+    click,
+    { action: "type", text: "Hallo" },
+    { action: "press", text: "enter" },
+    { action: "record", seconds: 2 },
+    { action: "copy_region", x: 0, y: 0, w: 50, h: 50 },
+  ]) {
+    const { guard, events } = setup({ routine: true, allow: false });
+    await guard.observe("before");
+    await guard.before(step, noop);
+    assert(!events.includes("ask"));
+    if (step === click) assert.deepEqual(events, ["press"]);
+    const changed = setup({ routine: true, screen: ["after", "after"] });
+    await changed.guard.observe("before");
+    await assert.rejects(changed.guard.before(step, noop), /target changed/);
+    assert.deepEqual(changed.events, []);
+  }
+});
 function setup({
   snapshot = () => view(button),
   screen = [],
   allow = true,
+  routine = false,
   press = () => true,
   matches = () => true,
   reviewMode,
 } = {}) {
   const events = [];
   const guard = new Guard({
+    routine,
     bounds: () => bounds,
     access: new Access(
       {
@@ -535,4 +557,26 @@ test("open aliases resolve to listed programs and still run without review", () 
     const [step] = validate([{ action: "open", text }]);
     assert.equal(needsReview(step), false, text);
   }
+});
+test("Routine waits for a transient change without sending a second click", async () => {
+  const { guard, events } = setup({
+    routine: true,
+    screen: ["flash", "before"],
+  });
+  await guard.observe("before");
+  await guard.before(click, noop);
+  assert.deepEqual(events, ["press"]);
+});
+test("Routine does not wait for slow hints and retains the click map", async () => {
+  const pending = Promise.withResolvers();
+  const { guard, events } = setup({
+    routine: true,
+    snapshot: () => pending.promise,
+  });
+  const start = performance.now();
+  assert.equal(await guard.observe("before", true), "");
+  assert(performance.now() - start < 115);
+  pending.resolve(view(button));
+  await guard.before(click, noop);
+  assert.deepEqual(events, ["press"]);
 });

@@ -63,7 +63,14 @@ const shortcut = "CommandOrControl+Shift+Enter";
 function approve(
   { step, item, frame, signal },
   tr,
-  { locale = "en", display, globalKeys = true, onShortcut, onVisible } = {},
+  {
+    locale = "en",
+    display,
+    colors,
+    globalKeys = true,
+    onShortcut,
+    onVisible,
+  } = {},
 ) {
   if (signal.aborted || pending) return Promise.resolve(false);
   const click = step.action.includes("click");
@@ -121,7 +128,7 @@ function approve(
       height: 284,
       x: Math.round(x + width / 2 - 199),
       y: Math.round(y + height / 2 - 142),
-      backgroundColor: "#151b28",
+      backgroundColor: "#1a171a",
       webPreferences: {
         sandbox: true,
         contextIsolation: true,
@@ -190,6 +197,7 @@ function approve(
         if (pending !== panel) return;
         panel.webContents.send("proposal", {
           locale,
+          colors,
           action,
           details,
           picture,

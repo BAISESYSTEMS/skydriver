@@ -1,3 +1,4 @@
+const { setTimeout: delay } = require("node:timers/promises");
 const { whisperLanguage } = require("./languages");
 const { translate } = require("./i18n");
 // The only configurable part of a local endpoint is its TCP port. Never follow
@@ -14,11 +15,16 @@ function endpoint(name, env = process.env) {
 class WhisperUnavailable extends Error {
   constructor(
     text = "The service at {url} did not report ready. Check the whisper-server port and model.",
+    reachable = true,
   ) {
     super(translate("en", text, { url: endpoint("whisper") }));
     this.text = text;
+    this.reachable = reachable;
   }
 }
+// The installed app sets this to start the Whisper it ships.
+let startWhisper = null;
+const setWhisperStarter = (start) => (startWhisper = start);
 async function get(service, path, request = fetch, signal, data) {
   const url = endpoint(service) + path;
   const res = await request(url, {
@@ -90,6 +96,23 @@ async function verifyOllama(model, request = fetch, signal) {
     throw Error("Choose an installed Ollama model with vision support.");
 }
 async function ready(name, request = fetch, signal) {
+  const deadline = Date.now() + 30000;
+  for (;;) {
+    try {
+      return await check(name, request, signal);
+    } catch (error) {
+      if (
+        !(error instanceof WhisperUnavailable) ||
+        !startWhisper?.(error.reachable) ||
+        Date.now() > deadline
+      )
+        throw error;
+      // Our own server is loading its model.
+      await delay(150, undefined, { signal });
+    }
+  }
+}
+async function check(name, request, signal) {
   const health = await get(name, "/health", request, signal).catch((error) => {
     if (name !== "whisper") return null;
     signal?.throwIfAborted();
@@ -99,6 +122,7 @@ async function ready(name, request = fetch, signal) {
       error.name === "TimeoutError"
         ? "whisper-server at {url} timed out. Wait for the model to load, then refresh."
         : "Cannot reach whisper-server at {url}. Start it on this computer. You can still type.",
+      error.name === "TimeoutError",
     );
   });
   if (name === "whisper") {
@@ -263,6 +287,7 @@ async function transcribe(wav, request, signal, language, tr) {
 }
 module.exports = {
   WhisperUnavailable,
+  setWhisperStarter,
   studioId,
   endpoint,
   localModel,

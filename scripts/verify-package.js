@@ -65,6 +65,23 @@ module.exports = async ({
       );
     return;
   }
+  // Nothing the ChatGPT plan, speech or window control needs may be missing.
+  if (electronPlatformName === "win32")
+    for (const file of [
+      "app.asar.unpacked/app/WindowActions.exe",
+      "tools/codex/bin/codex.exe",
+      "tools/codex/codex-package.json",
+      "tools/whisper/whisper-server.exe",
+      "tools/whisper/ggml-base.bin",
+      "tools/whisper/ggml-cpu-x64.dll",
+      ...["msvcp140", "vcruntime140", "vcruntime140_1", "vcomp140"].map(
+        (dll) => "tools/whisper/" + dll + ".dll",
+      ),
+      "LICENSE",
+      "THIRD-PARTY.txt",
+    ])
+      if (!existsSync(join(root, file)))
+        throw Error("Missing bundled file: " + file);
   const name = "koffi-" + electronPlatformName + "-" + cpu;
   if (
     !existsSync(

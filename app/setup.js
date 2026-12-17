@@ -11,6 +11,8 @@ const names = {
   ollama: "Ollama",
   studio: "MonstarX Studio",
   minicpm: "Local live",
+  claude: "Claude",
+  claudecode: "Claude Code",
 };
 const descriptions = {
   chatgpt:
@@ -37,6 +39,10 @@ const descriptions = {
   minicpm:
     "While listening, MiniCPM receives your mic and a screen image every second, even in silence. It writes temporary files on this computer. Replies are read-only. Type built-in commands to act.",
 };
+descriptions.claude =
+  "Anthropic bills your API account. To use your Claude plan, choose Claude subscription instead. Claude receives prompts and screenshots on demand. Voice uses local Whisper.";
+descriptions.claudecode =
+  "Uses your own Claude Code sign-in and Claude plan limits. Opensky never sees the sign-in. Claude receives prompts and screenshots on demand. Voice uses local Whisper.";
 const localProviders = ["studio", "minicpm", "ollama"];
 let localSpeech = false;
 let prefs,
@@ -54,7 +60,9 @@ const chatWhisper = () => selected() === "chatgpt" && $("localVoice").checked;
 const gatewayProviders = ["trustedrouter", "vercel", "deepseek", "custom"];
 const usesWhisper = () =>
   chatWhisper() ||
-  ["studio", "ollama", ...gatewayProviders].includes(selected());
+  ["studio", "ollama", "claude", "claudecode", ...gatewayProviders].includes(
+    selected(),
+  );
 const languageEntry = () =>
   prefs.languages.find(({ id }) => id === $("language").value);
 const speechBlocked = () => usesWhisper() && languageEntry()?.whisper === false;
@@ -64,11 +72,14 @@ const canSpeak = () =>
     ? localSpeech && choices.some((m) => m.id === modelId())
     : choices.some((m) => m.id === modelId() && m.audio) ||
       selected() === "api" ||
-      (["ollama", ...gatewayProviders].includes(selected()) && localSpeech));
+      (["ollama", "claude", "claudecode", ...gatewayProviders].includes(
+        selected(),
+      ) &&
+        localSpeech));
 
 let languageNames;
 function loadLanguages() {
-  languageNames = uiLanguage.startsWith("zh-")
+  languageNames = /^(zh-|de$)/.test(uiLanguage)
     ? new Intl.DisplayNames(uiLanguage, { type: "language", fallback: "none" })
     : null;
   $("language").replaceChildren(
@@ -154,27 +165,41 @@ function buttons() {
       ].includes(selected()));
   $("secondary").disabled = checking;
 }
+const pages = {
+  Connection: {
+    id: "connectionPage",
+    about: "Choose your connection and model.",
+  },
+  Permissions: {
+    id: "permissionPage",
+    about: "Speak, listen and allow access.",
+  },
+  Options: { id: "optionsPage", about: "How Opensky acts on your desktop." },
+  Design: { id: "designPage", about: "Colours and gradients, made yours." },
+  System: { id: "systemPage", about: "Start, updates and help." },
+};
 function tabs(name) {
   page = name;
   $("guidePage").hidden = name !== "Guide";
   $("settingsTabs").hidden = $("settingsActions").hidden = name === "Guide";
-  for (const tab of ["Connection", "Permissions", "Options"]) {
-    $(
-      tab === "Connection"
-        ? "connectionPage"
-        : tab === "Permissions"
-          ? "permissionPage"
-          : "optionsPage",
-    ).hidden = name !== tab;
+  for (const [tab, { id }] of Object.entries(pages)) {
+    $(id).hidden = name !== tab;
     $("tab" + tab).setAttribute("aria-pressed", String(name === tab));
   }
+  if (!first && pages[name]) $("subtitle").textContent = tr(pages[name].about);
   $("settings").scrollTop = 0;
   warning();
   buttons();
   if (page === "Permissions") refreshPermissions();
 }
-for (const tab of ["Connection", "Permissions", "Options"])
-  $("tab" + tab).onclick = () => tabs(tab);
+for (const tab of Object.keys(pages)) $("tab" + tab).onclick = () => tabs(tab);
+// The status belongs next to the choice that needs it: local model servers
+// on the connection page, Whisper alone on the voice page.
+function placeLocalPanel() {
+  $(localProviders.includes(selected()) ? "plan" : "chatVoice").after(
+    $("localPanel"),
+  );
+}
 function capabilities() {
   const tiers =
     selected() === "chatgpt" && choices.find((m) => m.id === modelId())?.tiers;
@@ -363,16 +388,18 @@ async function loadProvider(login = false, detect = false, refresh = false) {
   warning();
   $("customBase").hidden = id !== "custom";
   $("api").hidden = !cred;
-  $("plan").hidden = id !== "chatgpt";
+  $("plan").hidden = !["chatgpt", "claudecode"].includes(id);
   $("chatVoice").hidden = id !== "chatgpt";
+  placeLocalPanel();
   $("localPanel").hidden = !localProviders.includes(id) && !usesWhisper();
   localSpeech = false;
   $("notice").textContent = tr(descriptions[id]);
   $("fallback").hidden = true;
   $("login").hidden = true;
+  $("login").textContent = tr(id === "claudecode" ? "Setup ↗" : "Sign in ↗");
   $("account").textContent = login
     ? tr("Finish signing in in your browser…")
-    : tr("Checking ChatGPT…");
+    : tr(id === "claudecode" ? "Checking Claude Code…" : "Checking ChatGPT…");
   if (cred)
     $("keyLabel").textContent =
       id === "custom"
@@ -390,9 +417,11 @@ async function loadProvider(login = false, detect = false, refresh = false) {
             ? tr("Paste your Google AI Studio key")
             : id === "openrouter" || id === "routerlive"
               ? "sk-or-…"
-              : id === "trustedrouter"
-                ? "sk-tr-v1-…"
-                : "sk-…";
+              : id === "claude"
+                ? "sk-ant-…"
+                : id === "trustedrouter"
+                  ? "sk-tr-v1-…"
+                  : "sk-…";
     $("remove").hidden = !cred.saved || !!cred.env;
   }
   if (prefs.liveModels[id]) {
@@ -408,6 +437,33 @@ async function loadProvider(login = false, detect = false, refresh = false) {
       ],
       true,
     );
+    return;
+  }
+  if (id === "claude" || id === "claudecode") {
+    $("localState").textContent = tr("Checking local Whisper…");
+    if (!refresh) populate(prefs.claudeModels.map((id) => ({ id })));
+    if (id === "claudecode")
+      // Starts the CLI and asks who is signed in. No model request.
+      sky.invoke("claudePlan").then(
+        (plan) => {
+          if (ticket === generation)
+            $("account").textContent = tr("Connected to {plan}", { plan });
+        },
+        (error) => {
+          if (ticket !== generation) return;
+          $("account").textContent = tr(message(error));
+          $("login").hidden = false;
+        },
+      );
+    const result = await sky
+      .invoke("gatewayModels", id)
+      .catch(() => ({ speech: false }));
+    if (ticket !== generation) return;
+    localSpeech = result.speech;
+    $("localState").textContent = localSpeech
+      ? tr("Whisper ready")
+      : tr("Text only · Start Whisper to use voice");
+    refreshVoice();
     return;
   }
   if (gatewayProviders.includes(id)) {
@@ -532,7 +588,8 @@ $("rescan").onclick = () =>
   chatWhisper() ? checkChatSpeech() : loadProvider(false, false, true);
 $("localGuide").onclick = () =>
   sky.invoke("localGuide").catch((e) => warning(message(e)));
-$("login").onclick = () => loadProvider(true);
+$("login").onclick = () =>
+  selected() === "claudecode" ? $("getKey").onclick() : loadProvider(true);
 $("getKey").onclick = () =>
   sky.invoke("getKey", selected()).catch((e) => warning(message(e)));
 $("provider").onchange = () => loadProvider();
@@ -625,8 +682,7 @@ async function checkAccess(names) {
   buttons();
   warning();
   $("checkAll").disabled = true;
-  for (const tab of ["Connection", "Permissions", "Options"])
-    $("tab" + tab).disabled = true;
+  for (const tab of Object.keys(pages)) $("tab" + tab).disabled = true;
   const errors = [];
   try {
     await refreshPermissions();
@@ -652,8 +708,7 @@ async function checkAccess(names) {
   } finally {
     checking = false;
     $("checkAll").disabled = false;
-    for (const tab of ["Connection", "Permissions", "Options"])
-      $("tab" + tab).disabled = false;
+    for (const tab of Object.keys(pages)) $("tab" + tab).disabled = false;
     buttons();
     await refreshPermissions();
     if (errors.length) warning(errors.join(" "));
@@ -699,8 +754,21 @@ async function openSettings(saved, reconnect = false) {
   $("loginError").hidden = !prefs.startAtLoginError;
   $("loginError").textContent = prefs.startAtLoginError || "";
   $("pointerMode").value = prefs.pointerMode;
-  $("appVersion").textContent = "Opensky " + prefs.version;
-  $("updateRow").hidden = !prefs.packaged;
+  if (prefs.routine) {
+    $("pointerMode").parentElement.hidden = true;
+    $("pointerHint").textContent = tr(
+      "Emergency stop: move the mouse back and forth quickly four times or press Esc.",
+    );
+  }
+  $("budgetOptions").hidden = !prefs.routine;
+  $("tokenBudget").value = String(prefs.tokenBudget);
+  $("appVersion").textContent = productName + " " + prefs.version;
+  $("updateRow").hidden = !prefs.packaged || prefs.edition;
+  $("checkUpdates").hidden = !!prefs.edition;
+  if (prefs.edition)
+    $("updateStatus").textContent = tr(
+      "Install a newer setup file to update. Your settings stay.",
+    );
   $("automaticUpdates").checked = prefs.automaticUpdates;
   $("provider").value = prefs.provider;
   $("localVoice").checked = !!prefs.localVoice;
@@ -776,6 +844,7 @@ async function save(listen) {
       remove,
       preferences: $("preferences").value,
       slow: $("slow").checked,
+      tokenBudget: Number($("tokenBudget").value),
       reviewMode: $("reviewMode").value,
       shareControls: !$("controlOptions").hidden && $("shareControls").checked,
       autoListen: canSpeak() && $("autoListen").checked && (!first || start),
@@ -804,6 +873,7 @@ sky
   .then(async (saved) => {
     prefs = saved;
     setUiLanguage(saved.locale);
+    useTheme(saved.theme);
     applyLanguage(saved);
     if (saved.wayland) {
       $("gear").hidden = true;

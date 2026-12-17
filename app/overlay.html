@@ -1,7 +1,7 @@
 <!doctype html>
 <html>
   <head>
-    <title>Opensky Overlay</title>
+    <title>Skydriver Overlay</title>
     <meta charset="utf-8" />
     <meta
       http-equiv="Content-Security-Policy"
@@ -18,10 +18,10 @@
         box-sizing: border-box;
       }
       .box {
-        border: 3px solid #2379ff;
+        border: 3px solid var(--fill-to);
         border-radius: 12px;
         box-shadow: 0 0 0 2px #fff9;
-        background: #46a9ff18;
+        background: color-mix(in srgb, var(--from) 10%, transparent);
       }
       /* A level line is thinner than its stroke. */
       .line svg {
@@ -30,6 +30,7 @@
     </style>
   </head>
   <body>
+    <script src="theme.js"></script>
     <script src="label.js"></script>
     <script src="overlay.js"></script>
   </body>

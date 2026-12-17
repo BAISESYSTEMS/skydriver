@@ -18,8 +18,13 @@ const programs = {
   textedit: ["TextEdit", "notepad.exe"],
   notepad: ["TextEdit", "notepad.exe"],
 };
+if (process.platform === "win32") {
+  programs.edge = ["Microsoft Edge", "msedge.exe"];
+  programs.firefox = ["Firefox", "firefox.exe"];
+}
 const appNames = [...Object.keys(programs), ...folders];
-if (process.platform === "win32") appNames.push(...windowsApps);
+if (process.platform === "win32")
+  appNames.push(...windowsApps.filter((name) => !appNames.includes(name)));
 // Names models often use for the same programs.
 const aliases = {
   safari: "browser",
@@ -27,6 +32,19 @@ const aliases = {
   "default browser": "browser",
   "google chrome": "chrome",
   "microsoft edge": "edge",
+  "mozilla firefox": "firefox",
+  "windows explorer": "files",
+  explorer: "files",
+  "datei-explorer": "files",
+  "datei explorer": "files",
+  taschenrechner: "calculator",
+  rechner: "calculator",
+  editor: "notepad",
+  einstellungen: "settings",
+  kamera: "camera",
+  dokumente: "documents",
+  bilder: "pictures",
+  kalender: "calendar",
   "microsoft word": "word",
   "microsoft excel": "excel",
   "microsoft teams": "teams",
@@ -125,7 +143,7 @@ function normalizeShortcut(value) {
 // Workflows also accept these prefixes but their values are case-sensitive.
 function withoutCommandPrefix(input) {
   return input
-    .replace(/^(?:hey,?\s+)?open\s*sky,?\s+/i, "")
+    .replace(/^(?:hey,?\s+)?(?:open\s*sky|sky\s*driver),?\s+/i, "")
     .replace(/^(?:please,?\s+)?(?:can|could)\s+you\s+/i, "")
     .replace(/^please,?\s+/i, "");
 }
@@ -158,6 +176,18 @@ function local(input, language, platform = process.platform) {
     if (arrow) return { action: "press", text: arrows[arrow[1]] };
   }
   const text = spoken(input);
+  if (platform === "win32" && ["de", "auto"].includes(language)) {
+    const phrase = text.replace(/^bitte,? /, "").replace(/,? bitte$/, "");
+    const request =
+      /^(?:öffne|starte|oeffne) (?:bitte )?(.+)$/.exec(phrase) ||
+      /^(.+?) (?:öffnen|starten|oeffnen)$/.exec(phrase);
+    if (request) {
+      const name = appName(
+        request[1].replace(/^(?:den|die|das|meinen|meine) /, ""),
+      );
+      if (appNames.includes(name)) return { action: "open", text: name };
+    }
+  }
   // "Open up Safari", "open the calculator app" and "open my pictures folder".
   const open =
     /^open (?:up )?(?:(?:my|the) )?([a-z ]+?)(?: (app|folder))?$/.exec(text);
@@ -167,7 +197,8 @@ function local(input, language, platform = process.platform) {
     if (
       (kind !== "app" && folders.includes(name)) ||
       (kind !== "folder" &&
-        (Object.hasOwn(programs, name) ||
+        ((Object.hasOwn(programs, name) &&
+          (platform === "win32" || !["edge", "firefox"].includes(name))) ||
           (platform === "win32" && windowsApps.includes(name))))
     )
       return { action: "open", text: name };
@@ -296,7 +327,12 @@ function validate(steps) {
       throw Error("Invalid text");
     if (a === "open") {
       const name = appName(s.text);
-      if (!appNames.includes(name)) throw Error("Unsupported app");
+      if (!appNames.includes(name)) {
+        throw Object.assign(Error("Unsupported app"), {
+          code: "OPENSKY_UNLISTED_APP",
+          stepIndex: 0, // Validation runs before any action in this batch.
+        });
+      }
       s.text = name;
     }
     if (a === "press") {
@@ -335,6 +371,7 @@ module.exports = {
   local,
   normalizeShortcut,
   LocalCommands,
+  appNames,
   programs,
   folders,
   validate,

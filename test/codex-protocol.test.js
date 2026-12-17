@@ -180,3 +180,51 @@ test("closed Subscription ignores late ask and audio calls", async () => {
   assert.equal(frames, 0);
   assert.deepEqual(statuses, []);
 });
+test("Routine returns a fresh screen on stale targets without replaying steps", async () => {
+  const { Subscription } = require("../app/codex");
+  const sent = [];
+  let runs = 0;
+  const error = Object.assign(new Error("stale"), {
+    code: "OPENSKY_TARGET_CHANGED",
+    stepIndex: 1,
+  });
+  const bot = Object.assign(Object.create(Subscription.prototype), {
+    routine: true,
+    threadId: "t",
+    current: { id: "turn", rounds: 0 },
+    arm() {},
+    status() {},
+    frame: async () => "data:image/png;base64,YQ==",
+    act: async () => {
+      runs++;
+      throw error;
+    },
+    server: { send: (reply) => sent.push(reply) },
+  });
+  const run = (id) =>
+    bot.receive({
+      method: "item/tool/call",
+      id,
+      params: {
+        threadId: "t",
+        turnId: "turn",
+        tool: "desktop",
+        arguments: {
+          steps: [{ action: "wait" }, { action: "click", x: 20, y: 30 }],
+        },
+      },
+    });
+  for (const id of [1, 2, 3]) {
+    await run(id);
+    const { result } = sent.at(-1);
+    assert.equal(result.success, false);
+    assert.match(result.contentItems[0].text, /first 1 steps ran/);
+    assert.equal(result.contentItems[1].type, "inputImage");
+    assert.equal(runs, id);
+  }
+  await assert.rejects(run(4), /stale/);
+  assert.equal(sent.length, 3);
+  bot.current = { id: "turn", rounds: 0 };
+  bot.routine = false;
+  await assert.rejects(run(5), /stale/);
+});

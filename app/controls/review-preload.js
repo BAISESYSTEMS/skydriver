@@ -5,6 +5,16 @@ ipcRenderer.once(
 );
 ipcRenderer.once("proposal", async (_, data) => {
   document.documentElement.lang = data.locale;
+  if (data.colors)
+    for (const [name, value] of Object.entries({
+      angle: data.colors.angle + "deg",
+      from: data.colors.from,
+      to: data.colors.to,
+      "fill-from": data.colors.fillFrom,
+      "fill-to": data.colors.fillTo,
+      on: data.colors.on,
+    }))
+      document.documentElement.style.setProperty("--" + name, value);
   for (const key of [
     "title",
     "action",
@@ -33,7 +43,7 @@ ipcRenderer.once("proposal", async (_, data) => {
         context.strokeStyle = "white";
         context.stroke();
         context.lineWidth = 3;
-        context.strokeStyle = "#145aff";
+        context.strokeStyle = data.colors?.fillFrom || "#dc3c47";
         context.stroke();
         image.src = canvas.toDataURL();
         await image.decode();

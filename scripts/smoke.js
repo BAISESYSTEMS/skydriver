@@ -168,7 +168,7 @@ app
       '$("language").value==="auto" && $("language").options.length>150',
     );
     // Exercise the native height limit with a Preferences page that must scroll.
-    await run('$("tabOptions").click()');
+    await run('$("tabSystem").click()');
     assert.equal(await run('$("reviewMode").value'), "all");
     assert(
       await run(`(() => {
@@ -188,7 +188,7 @@ app
         workArea: { ...display.workArea, height: 514 },
       });
       await run(
-        'document.querySelector("#optionsPage details").open = true; resizeBar()',
+        'document.querySelector("#systemPage details").open = true; resizeBar()',
       );
       await check("innerWidth === 480 && Math.abs(innerHeight - 514) <= 1");
       await run('$("settings").scrollTop = $("settings").scrollHeight');
@@ -200,7 +200,7 @@ app
     } finally {
       screen.getDisplayMatching = matchDisplay;
       await run(
-        'document.querySelector("#optionsPage details").open = false; resizeBar()',
+        'document.querySelector("#systemPage details").open = false; resizeBar()',
       );
     }
     // People using local commands can skip onboarding entirely. This
@@ -1152,7 +1152,10 @@ app
       'document.documentElement.lang==="ko" && $("micPerm").textContent==="설정 ↗"',
     );
     assert.equal(await run('$("micRow").hidden'), false);
-    assert.equal(await run('$("prompt").placeholder'), "Opensky에 요청하세요…");
+    assert.equal(
+      await run('$("prompt").placeholder'),
+      "Skydriver에 요청하세요…",
+    );
     assert.equal(
       await run(
         '$("provider").querySelector("option[value=custom]").textContent',
@@ -1163,10 +1166,10 @@ app
     console.log("Synthetic capture, crop and recording passed");
     // Closing settings and exiting Opensky are deliberately separate actions.
     for (const [locale, label] of [
-      ["en", "Quit Opensky"],
-      ["zh-Hans", "退出 Opensky"],
-      ["zh-Hant", "結束 Opensky"],
-      ["ko-KR", "Opensky 종료"],
+      ["en", "Quit Skydriver"],
+      ["zh-Hans", "退出 Skydriver"],
+      ["zh-Hant", "結束 Skydriver"],
+      ["ko-KR", "Skydriver 종료"],
     ]) {
       await run(`setUiLanguage("${locale}"); openSettings()`);
       assert.equal(await run('$("quitLabel").textContent'), label);
@@ -1178,14 +1181,14 @@ app
           $("quit").offsetWidth === 0;
       })()`),
       );
-      await run('$("tabOptions").click()');
+      await run('$("tabSystem").click()');
       // The native window can still be resizing from the compact command bar.
       // Check the hit target after scrolling the final layout into view.
       await check(`(() => {
         const quit = $("quit");
         $("settings").scrollTop = $("settings").scrollHeight;
         const rect = quit.getBoundingClientRect();
-        const help = $("optionsPage").querySelector("summary").getBoundingClientRect();
+        const help = $("systemPage").querySelector("summary").getBoundingClientRect();
         return innerWidth === 480 && quit.type === "button" &&
           quit.querySelector("svg[aria-hidden=true]") !== null &&
           rect.height >= 30 && rect.left >= help.right && rect.right <= innerWidth &&
@@ -1197,7 +1200,7 @@ app
     }
     await run("openSettings()");
     await run(
-      '$("tabOptions").click(); $("quit").scrollIntoView({block:"center"})',
+      '$("tabSystem").click(); $("quit").scrollIntoView({block:"center"})',
     );
     const quitting = new Promise((resolve) =>
       app.once("before-quit", (event) => {

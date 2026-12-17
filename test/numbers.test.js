@@ -85,6 +85,26 @@ test("numbers accept exact commands, digits and spoken numbers, never model step
   assert.throws(() => validate([{ action: "numbers" }]), /Unsupported action/);
 });
 
+test("German number commands are exact and need German or automatic language", () => {
+  for (const language of ["de", "auto"]) {
+    assert.equal(
+      numberCommand("Hey Skydriver, zeige Nummern", false, language),
+      "show",
+    );
+    assert.equal(numberCommand("Nummern ausblenden", false, language), "hide");
+    assert.equal(numberCommand("klick 2", false, language), 2);
+    assert.equal(
+      numberCommand("Klicke auf Nummer zwölf.", false, language),
+      12,
+    );
+    assert.equal(
+      numberCommand("klicke auf Speichern", false, language),
+      undefined,
+    );
+  }
+  assert.equal(numberCommand("klick 2", false, "en"), undefined);
+});
+
 test("Chinese number commands require a precise selection in either script", () => {
   for (const language of ["auto", "zh", "zh-Hans", "zh-Hant"]) {
     const parse = (text) => numberCommand(text, false, language);
@@ -218,6 +238,17 @@ test("numbered selections always show review, and declining prevents activation"
       mode,
     );
   }
+});
+
+test("numbered selections ask even when Routine never asks", async (t) => {
+  const { numbers, guard, state, events } = setup(t, [save], "never");
+  guard.routine = true;
+  state.allow = false;
+  await numbers.run("show");
+  events.length = 0;
+  await numbers.run(1).catch(() => {});
+  assert(events.some((e) => e[0] === "review" && e[2] === 1));
+  assert(!events.some((e) => e[0] === "press"));
 });
 
 test("a cancelled snapshot cannot show late badges", async (t) => {

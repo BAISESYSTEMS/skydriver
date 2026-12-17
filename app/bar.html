@@ -6,18 +6,38 @@
       http-equiv="Content-Security-Policy"
       content="default-src 'self'; media-src 'self' blob:; style-src 'self' 'unsafe-inline'"
     />
-    <title>Opensky</title>
+    <title>Skydriver</title>
     <link rel="stylesheet" href="style.css" />
   </head>
   <body>
+    <svg id="markDefinition" aria-hidden="true">
+      <linearGradient id="markFill" x1="0.1" y1="0" x2="0.9" y2="1">
+        <stop style="stop-color: var(--from)" />
+        <stop offset="1" style="stop-color: var(--to)" />
+      </linearGradient>
+      <symbol id="mark" viewBox="0 0 128 128">
+        <rect width="128" height="128" rx="38" fill="url(#markFill)" />
+        <path
+          d="M101.3 56.7A38 38 0 1 1 71.3 26.7"
+          style="fill: none; stroke: var(--on); stroke-width: 9"
+        />
+        <path
+          d="M92 36L42 56L66 62L72 86Z"
+          style="fill: var(--on); stroke: var(--on); stroke-width: 5"
+        />
+      </symbol>
+    </svg>
     <main>
       <form id="command">
-        <img
-          src="../assets/icon.svg"
-          width="26"
-          alt="Opensky"
+        <svg
+          class="logo"
+          viewBox="0 0 128 128"
+          role="img"
           title="Drag to move Opensky"
-        />
+          aria-label="Opensky"
+        >
+          <use href="#mark" />
+        </svg>
         <div id="entry">
           <input
             id="prompt"
@@ -68,9 +88,23 @@
           <button type="button" id="whisperCheck">Refresh</button>
         </div>
       </section>
+      <p id="usage" hidden></p>
+      <section id="pausedTask" hidden>
+        <span>Task paused</span>
+        <button id="resumeTask" class="primary" type="button">Continue</button>
+        <button
+          id="forgetTask"
+          type="button"
+          title="Discard the task and its history"
+        >
+          Discard
+        </button>
+      </section>
       <form id="settings" hidden>
         <header>
-          <img src="../assets/icon.svg" width="36" alt="" />
+          <svg class="logo" viewBox="0 0 128 128" aria-hidden="true">
+            <use href="#mark" />
+          </svg>
           <div>
             <strong id="title">Welcome to Opensky</strong
             ><small id="subtitle">Set up your desktop assistant</small>
@@ -78,9 +112,35 @@
           <button type="button" id="back" aria-label="Close settings">×</button>
         </header>
         <nav id="settingsTabs">
-          <button type="button" id="tabConnection">Connection</button
-          ><button type="button" id="tabPermissions">Permissions</button
-          ><button type="button" id="tabOptions">Preferences</button>
+          <button type="button" id="tabConnection">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M12 3l1.9 5.6L19.5 10.5l-5.6 1.9L12 18l-1.9-5.6L4.5 10.5l5.6-1.9zM18.5 16v4M16.5 18h4"
+              /></svg
+            ><span>Assistant</span></button
+          ><button type="button" id="tabPermissions">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="9" y="3" width="6" height="11" rx="3" />
+              <path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" /></svg
+            ><span>Voice</span></button
+          ><button type="button" id="tabOptions">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M5 4l14 6.2-6 2-2.2 6z" /></svg
+            ><span>Control</span></button
+          ><button type="button" id="tabDesign">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M12 3.5s6 6.2 6 10.6a6 6 0 0 1-12 0c0-4.4 6-10.6 6-10.6z"
+              />
+              <path d="M12 17a3 3 0 0 0 3-3" /></svg
+            ><span>Design</span></button
+          ><button type="button" id="tabSystem">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 7h7m4 0h5M4 17h3m4 0h9" />
+              <circle cx="13" cy="7" r="2.3" />
+              <circle cx="9" cy="17" r="2.3" /></svg
+            ><span>System</span>
+          </button>
         </nav>
         <section id="guidePage" hidden aria-labelledby="guideTitle">
           <button type="button" id="guideBack">‹ Back</button>
@@ -122,229 +182,321 @@
           </div>
         </section>
         <section id="connectionPage">
-          <div class="row providerHeading">
-            <label for="provider">Provider</label>
-            <button type="button" id="chooseSetup">Help me choose</button>
-          </div>
-          <select id="provider">
-            <option value="chatgpt">ChatGPT subscription · Codex</option>
-            <option value="gemini">Gemini Live · Google AI Studio</option>
-            <option value="routerlive">Gemini Live · OpenRouter</option>
-            <option value="api">OpenAI API · Realtime</option>
-            <option value="openrouter">OpenRouter API</option>
-            <option value="trustedrouter">TrustedRouter API</option>
-            <option value="vercel">Vercel AI Gateway</option>
-            <option value="deepseek">DeepSeek API</option>
-            <option value="custom">OpenAI-compatible API</option>
-            <optgroup label="On this computer">
-              <option value="studio">MonstarX Studio</option>
-              <option value="ollama">Ollama</option>
-              <option value="minicpm">MiniCPM Live · Experimental</option>
-            </optgroup>
-          </select>
-          <div id="plan" class="row">
-            <span id="account" role="status"></span
-            ><button id="login" type="button" hidden>Sign in ↗</button>
-          </div>
-          <div id="chatVoice" hidden>
-            <label class="row"
-              >Use local Whisper for voice<input
-                type="checkbox"
-                id="localVoice"
-                aria-describedby="chatVoiceDetail"
-            /></label>
-            <p id="chatVoiceDetail">
-              Run simple commands like “scroll down” on this computer. Other
-              requests send text and a screenshot to ChatGPT. Requires a local
-              Whisper server.
-            </p>
-          </div>
-          <div id="localPanel" hidden>
-            <div class="row">
-              <span id="localState" role="status"></span>
-              <button id="rescan" type="button">Refresh</button>
+          <div class="card">
+            <div class="row providerHeading">
+              <label for="provider">Provider</label>
+              <button type="button" id="chooseSetup">Help me choose</button>
             </div>
-            <button type="button" id="localGuide">Local setup guide ↗</button>
-          </div>
-          <div id="customBase" hidden>
-            <label for="baseUrl">Base URL</label>
-            <input
-              id="baseUrl"
-              aria-describedby="baseHint"
-              inputmode="url"
-              autocomplete="off"
-              spellcheck="false"
-              placeholder="https://gateway.example.com/v1"
-            />
-            <p id="baseHint" role="status"></p>
-          </div>
-          <div id="api" hidden>
-            <div class="row">
-              <label for="key" id="keyLabel">OpenAI API key</label>
-              <button type="button" id="getKey" hidden>Get a key ↗</button>
+            <select id="provider">
+              <option value="chatgpt">ChatGPT subscription · Codex</option>
+              <option value="gemini">Gemini Live · Google AI Studio</option>
+              <option value="routerlive">Gemini Live · OpenRouter</option>
+              <option value="api">OpenAI API · Realtime</option>
+              <option value="claudecode">
+                Claude subscription · Claude Code
+              </option>
+              <option value="claude">Claude API · Anthropic</option>
+              <option value="openrouter">OpenRouter API</option>
+              <option value="trustedrouter">TrustedRouter API</option>
+              <option value="vercel">Vercel AI Gateway</option>
+              <option value="deepseek">DeepSeek API</option>
+              <option value="custom">OpenAI-compatible API</option>
+              <optgroup label="On this computer">
+                <option value="studio">MonstarX Studio</option>
+                <option value="ollama">Ollama</option>
+                <option value="minicpm">MiniCPM Live · Experimental</option>
+              </optgroup>
+            </select>
+            <div id="plan" class="row">
+              <span id="account" role="status"></span
+              ><button id="login" type="button" hidden>Sign in ↗</button>
             </div>
-            <div class="row">
+            <div id="localPanel" hidden>
+              <div class="row">
+                <span id="localState" role="status"></span>
+                <button type="button" id="localGuide">Setup ↗</button>
+                <button id="rescan" type="button">Refresh</button>
+              </div>
+            </div>
+            <div id="customBase" hidden>
+              <label for="baseUrl">Base URL</label>
               <input
-                id="key"
-                type="password"
+                id="baseUrl"
+                aria-describedby="baseHint"
+                inputmode="url"
                 autocomplete="off"
                 spellcheck="false"
-                placeholder="sk-…"
-              /><button type="button" id="remove">Remove</button>
+                placeholder="https://gateway.example.com/v1"
+              />
+              <p id="baseHint" role="status"></p>
             </div>
-          </div>
-          <div class="row modelLabel">
-            <label id="modelLabel" for="modelList">Model</label
-            ><span id="capability"></span>
-          </div>
-          <select id="modelList" aria-label="Model"></select>
-          <input
-            id="model"
-            hidden
-            aria-label="Custom model ID"
-            autocomplete="off"
-            spellcheck="false"
-          />
-          <div class="languagePicker">
-            <label for="language">Language</label>
-            <select id="language" aria-describedby="languageHint"></select>
-          </div>
-          <p id="languageHint" aria-live="polite"></p>
-          <p id="languageExamples" hidden></p>
-          <div id="speedOptions" hidden>
-            <label for="speed">Processing speed</label>
-            <select id="speed"></select>
-            <p>
-              Faster tiers use more of your ChatGPT allowance. They also shorten
-              the pause for direct voice input to ChatGPT.
-            </p>
+            <div id="api" hidden>
+              <div class="row">
+                <label for="key" id="keyLabel">OpenAI API key</label>
+                <button type="button" id="getKey" hidden>Get a key ↗</button>
+              </div>
+              <div class="row">
+                <input
+                  id="key"
+                  type="password"
+                  autocomplete="off"
+                  spellcheck="false"
+                  placeholder="sk-…"
+                /><button type="button" id="remove">Remove</button>
+              </div>
+            </div>
+            <div class="row modelLabel">
+              <label id="modelLabel" for="modelList">Model</label
+              ><span id="capability"></span>
+            </div>
+            <select id="modelList" aria-label="Model"></select>
+            <input
+              id="model"
+              hidden
+              aria-label="Custom model ID"
+              autocomplete="off"
+              spellcheck="false"
+            />
+            <div id="speedOptions" hidden>
+              <label for="speed">Processing speed</label>
+              <select id="speed"></select>
+              <p>
+                Faster tiers use more of your ChatGPT allowance. They also
+                shorten the pause for direct voice input to ChatGPT.
+              </p>
+            </div>
           </div>
           <p id="notice"></p>
           <p id="fallback" hidden></p>
+          <div class="card">
+            <label for="preferences">Custom instructions</label>
+            <textarea
+              id="preferences"
+              dir="auto"
+              maxlength="3000"
+              placeholder="How should Opensky work with you?"
+              rows="2"
+            ></textarea>
+          </div>
         </section>
         <section id="permissionPage" hidden>
+          <h3>Speech and language</h3>
+          <div class="card">
+            <div class="row">
+              <label for="language">Language</label>
+              <select id="language" aria-describedby="languageHint"></select>
+            </div>
+            <p id="languageHint" aria-live="polite"></p>
+            <p id="languageExamples" hidden></p>
+            <div id="chatVoice" hidden>
+              <label class="row"
+                >Use local Whisper for voice<input
+                  type="checkbox"
+                  id="localVoice"
+                  aria-describedby="chatVoiceDetail"
+              /></label>
+              <p id="chatVoiceDetail">
+                Run simple commands like “scroll down” on this computer. Other
+                requests send text and a screenshot to ChatGPT. Requires a local
+                Whisper server.
+              </p>
+            </div>
+            <div id="voiceOptions">
+              <label class="row"
+                >Listen automatically on launch<input
+                  type="checkbox"
+                  id="autoListen"
+              /></label>
+              <p id="voiceNote"></p>
+            </div>
+          </div>
+          <div class="row groupHeading">
+            <h3>Access on this device</h3>
+            <button type="button" id="checkAll">Check all permissions</button>
+          </div>
+          <div class="card">
+            <div class="permission">
+              <div>
+                <b id="inputName">Desktop control</b>
+                <p id="inputDetail"></p>
+              </div>
+              <button type="button" id="inputPerm"></button>
+            </div>
+            <div class="permission">
+              <div>
+                <b>Screen capture</b>
+                <p id="screenDetail">
+                  Read the active screen to find controls.
+                </p>
+              </div>
+              <button type="button" id="screenPerm"></button>
+            </div>
+            <div class="permission" id="micRow">
+              <div>
+                <b>Microphone</b>
+                <p id="micDetail">Listen for spoken commands.</p>
+              </div>
+              <button type="button" id="micPerm"></button>
+            </div>
+          </div>
           <p id="intro">
             Check access on this device. These tests keep the screen and
             microphone samples on your computer.
           </p>
-          <div class="permission">
-            <div>
-              <b id="inputName">Desktop control</b>
-              <p id="inputDetail"></p>
-            </div>
-            <button type="button" id="inputPerm"></button>
-          </div>
-          <div class="permission">
-            <div>
-              <b>Screen capture</b>
-              <p id="screenDetail">Read the active screen to find controls.</p>
-            </div>
-            <button type="button" id="screenPerm"></button>
-          </div>
-          <div class="permission" id="micRow">
-            <div>
-              <b>Microphone</b>
-              <p id="micDetail">Listen for spoken commands.</p>
-            </div>
-            <button type="button" id="micPerm"></button>
-          </div>
-          <button type="button" id="checkAll">Check all permissions</button>
-          <div id="voiceOptions">
-            <label class="row"
-              >Listen automatically on launch<input
-                type="checkbox"
-                id="autoListen"
-            /></label>
-            <p id="voiceNote"></p>
-          </div>
         </section>
         <section id="optionsPage" hidden>
-          <div class="row">
-            <label>Show Opensky</label><kbd id="shortcut"></kbd>
-          </div>
-          <label class="row" for="startAtLogin"
-            >Start Opensky at login<input
-              type="checkbox"
-              id="startAtLogin"
-              aria-describedby="loginHint"
-          /></label>
-          <p id="loginHint">
-            Opens quietly in the tray with the shortcut ready. The microphone
-            and screen stay off until you ask. Quit closes Opensky until the
-            next login or launch.
-          </p>
-          <p id="loginUnavailable" hidden>
-            Available in the installed app. Use an OS launcher shortcut to open
-            Opensky from a closed state.
-          </p>
-          <p id="loginError" role="alert" hidden></p>
-          <label class="row" for="pointerMode">
-            Pointer tolerance
-            <select id="pointerMode" aria-describedby="pointerHint">
-              <option value="sensitive">Sensitive · 5 px</option>
-              <option value="standard">Standard · 10 px</option>
-              <option value="controller">Controller · 16 px</option>
-            </select>
-          </label>
-          <p id="pointerHint">
-            Choose Controller for stick drift. Larger movements still pause
-            Opensky. Changes apply immediately.
-          </p>
-          <div class="permission">
-            <div>
-              <strong id="appVersion">Opensky</strong>
-              <p id="updateStatus" aria-live="polite">Updates from GitHub</p>
-            </div>
-            <button type="button" id="checkUpdates">Check for Updates</button>
-          </div>
-          <label class="row" id="updateRow"
-            >Check GitHub daily for updates<input
-              type="checkbox"
-              id="automaticUpdates"
-          /></label>
-          <div id="controlOptions">
-            <label class="row" for="shareControls"
-              >Share control names with the model<input
-                type="checkbox"
-                id="shareControls"
-                aria-describedby="controlHint"
-            /></label>
-            <p id="controlHint">
-              Opensky checks targets locally. This also sends active window
-              labels and positions with screen requests. Labels may include
-              private text you can’t see.
+          <h3>Confirmation</h3>
+          <div class="card">
+            <label class="row" for="reviewMode"
+              >Action approval
+              <select id="reviewMode" aria-describedby="reviewHint">
+                <option value="all">Ask for every action</option>
+                <option value="clicks">Ask for clicks only</option>
+                <option value="never">Never ask</option>
+              </select>
+            </label>
+            <p id="reviewHint">
+              “Ask for clicks only” and “Never ask” let the model type, use
+              keyboard shortcuts, record your screen and replace your clipboard
+              without asking. “Never ask” also allows clicks. Numbered
+              selections always require approval.
             </p>
+            <div id="budgetOptions" hidden>
+              <label class="row" for="tokenBudget">
+                Token budget per task
+                <select id="tokenBudget" aria-describedby="budgetHint">
+                  <option value="100000">100,000</option>
+                  <option value="200000">200,000</option>
+                  <option value="400000">400,000</option>
+                  <option value="0">No limit</option>
+                </select>
+              </label>
+              <p id="budgetHint">
+                Counts all tokens including cached ones. Past half, no more
+                helpers or automatic retries. At the limit, the task pauses
+                before the next action.
+              </p>
+            </div>
           </div>
-          <label class="row" for="reviewMode"
-            >Action approval
-            <select id="reviewMode" aria-describedby="reviewHint">
-              <option value="all">Ask for every action</option>
-              <option value="clicks">Ask for clicks only</option>
-              <option value="never">Never ask</option>
-            </select>
-          </label>
-          <p id="reviewHint">
-            “Ask for clicks only” and “Never ask” let the model type, use
-            keyboard shortcuts, record your screen and replace your clipboard
-            without asking. “Never ask” also allows clicks. Numbered selections
-            always require approval.
-          </p>
-          <label for="preferences">Custom instructions</label>
-          <textarea
-            id="preferences"
-            dir="auto"
-            maxlength="3000"
-            placeholder="How should Opensky work with you?"
-            rows="3"
-          ></textarea>
-          <label class="row"
-            >Slower mouse movement <input type="checkbox" id="slow"
-          /></label>
+          <h3>Mouse and controls</h3>
+          <div class="card">
+            <div>
+              <label class="row" for="pointerMode">
+                Pointer tolerance
+                <select id="pointerMode" aria-describedby="pointerHint">
+                  <option value="sensitive">Sensitive · 5 px</option>
+                  <option value="standard">Standard · 10 px</option>
+                  <option value="controller">Controller · 16 px</option>
+                </select>
+              </label>
+              <p id="pointerHint">
+                Choose Controller for stick drift. Larger movements still pause
+                Opensky. Changes apply immediately.
+              </p>
+            </div>
+            <label class="row"
+              >Slower mouse movement <input type="checkbox" id="slow"
+            /></label>
+            <div id="controlOptions">
+              <label class="row" for="shareControls"
+                >Share control names with the model<input
+                  type="checkbox"
+                  id="shareControls"
+                  aria-describedby="controlHint"
+              /></label>
+              <p id="controlHint">
+                Opensky checks targets locally. This also sends active window
+                labels and positions with screen requests. Labels may include
+                private text you can’t see.
+              </p>
+            </div>
+          </div>
+        </section>
+        <section id="designPage" hidden>
+          <h3>Colour theme</h3>
+          <div id="themeList" role="radiogroup" aria-label="Colour theme"></div>
+          <div id="customTheme" hidden>
+            <h3>Your own gradient</h3>
+            <div class="card">
+              <div id="themePreview" aria-hidden="true"></div>
+              <div class="colours">
+                <label for="themeFrom"
+                  ><input type="color" id="themeFrom" /><span
+                    >First colour</span
+                  >
+                </label>
+                <label for="themeTo"
+                  ><input type="color" id="themeTo" /><span>Second colour</span>
+                </label>
+              </div>
+            </div>
+          </div>
+          <h3>Fine-tuning</h3>
+          <div class="card">
+            <label class="row" for="themeAngle"
+              ><span>Direction</span
+              ><input
+                type="range"
+                id="themeAngle"
+                min="0"
+                max="360"
+                step="15"
+              />
+              <output id="themeDegrees" for="themeAngle"></output>
+            </label>
+            <label class="row" for="themeTint"
+              >Background glow
+              <select id="themeTint">
+                <option value="off">Off</option>
+                <option value="soft">Soft</option>
+                <option value="strong">Strong</option>
+              </select>
+            </label>
+          </div>
           <p>
-            While working, Opensky moves to the tray. Use the shortcut to bring
-            it back, or choose Stop from the tray.
+            Changes apply immediately. Button text stays readable in every
+            theme.
           </p>
-          <div class="preferenceTools">
+        </section>
+        <section id="systemPage" hidden>
+          <div class="card">
+            <div class="row">
+              <label>Show Opensky</label><kbd id="shortcut"></kbd>
+            </div>
+            <div>
+              <label class="row" for="startAtLogin"
+                >Start Opensky at login<input
+                  type="checkbox"
+                  id="startAtLogin"
+                  aria-describedby="loginHint"
+              /></label>
+              <p id="loginHint">
+                Opens quietly in the tray with the shortcut ready. The
+                microphone and screen stay off until you ask. Quit closes
+                Opensky until the next login or launch.
+              </p>
+              <p id="loginUnavailable" hidden>
+                Available in the installed app. Use an OS launcher shortcut to
+                open Opensky from a closed state.
+              </p>
+              <p id="loginError" role="alert" hidden></p>
+            </div>
+          </div>
+          <div class="card">
+            <div class="permission">
+              <div>
+                <strong id="appVersion">Opensky</strong>
+                <p id="updateStatus" aria-live="polite">Updates from GitHub</p>
+              </div>
+              <button type="button" id="checkUpdates">Check for Updates</button>
+            </div>
+            <label class="row" id="updateRow"
+              >Check GitHub daily for updates<input
+                type="checkbox"
+                id="automaticUpdates"
+            /></label>
+          </div>
+          <div class="card">
             <details>
               <summary>Local commands & shortcuts</summary>
               <p>
@@ -352,14 +504,18 @@
                 Hello”, “label Look here”, “screenshot” or “record 3”. Drag the
                 logo to move the bar. Press Esc twice to stop and hide.
               </p>
+              <p>
+                While working, Opensky moves to the tray. Use the shortcut to
+                bring it back, or choose Stop from the tray.
+              </p>
             </details>
-            <button type="button" id="quit">
-              <svg aria-hidden="true" viewBox="0 0 24 24">
-                <path d="M12 3v9M6.3 5.7a9 9 0 1 0 11.4 0" />
-              </svg>
-              <span id="quitLabel">Quit Opensky</span>
-            </button>
           </div>
+          <button type="button" id="quit">
+            <svg aria-hidden="true" viewBox="0 0 24 24">
+              <path d="M12 3v9M6.3 5.7a9 9 0 1 0 11.4 0" />
+            </svg>
+            <span id="quitLabel">Quit Opensky</span>
+          </button>
         </section>
         <p role="alert" hidden id="setupError"></p>
         <footer id="settingsActions">
@@ -368,9 +524,12 @@
         </footer>
       </form>
     </main>
+    <script src="i18n-de.js"></script>
     <script src="i18n.js"></script>
+    <script src="theme.js"></script>
     <script src="bar.js"></script>
     <script src="gateway-url.js"></script>
+    <script src="setup-theme.js"></script>
     <script src="setup.js"></script>
     <script src="setup-guide.js"></script>
   </body>

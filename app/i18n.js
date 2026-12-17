@@ -106,6 +106,8 @@ const korean = {
   "Check for Updates…": "업데이트 확인…",
   "Check for Updates": "업데이트 확인",
   "Updates from GitHub": "GitHub 업데이트",
+  "Install a newer setup file to update. Your settings stay.":
+    "업데이트하려면 새 설치 파일을 실행하세요. 설정은 유지됩니다.",
   "Check GitHub daily for updates": "매일 GitHub에서 업데이트 확인",
   Language: "언어",
   "Start Opensky at login": "로그인할 때 Opensky 시작",
@@ -488,6 +490,8 @@ const simplifiedChinese = {
   "Check for Updates…": "检查更新…",
   "Check for Updates": "检查更新",
   "Updates from GitHub": "从 GitHub 获取更新",
+  "Install a newer setup file to update. Your settings stay.":
+    "如需更新，请安装新的安装文件。您的设置会保留。",
   "Check GitHub daily for updates": "每天在 GitHub 上检查更新",
   Language: "语言",
   "Start Opensky at login": "登录系统时启动 Opensky",
@@ -958,6 +962,8 @@ const traditionalChinese = {
   "Check for Updates…": "檢查更新…",
   "Check for Updates": "檢查更新",
   "Updates from GitHub": "從 GitHub 取得更新",
+  "Install a newer setup file to update. Your settings stay.":
+    "如需更新，請安裝新的安裝檔。您的設定會保留。",
   "Check GitHub daily for updates": "每天在 GitHub 上檢查更新",
   Language: "語言",
   "Start Opensky at login": "登入系統時啟動 Opensky",
@@ -1329,8 +1335,126 @@ const traditionalChinese = {
     "本機模型超過 {seconds} 秒仍未回覆。請改用較小的模型或縮短請求。",
 };
 
+// Texts of the regrouped settings.
+Object.assign(korean, {
+  Assistant: "어시스턴트",
+  Voice: "음성",
+  Control: "제어",
+  Design: "디자인",
+  System: "시스템",
+  "Speech and language": "음성 및 언어",
+  "Access on this device": "이 기기의 접근 권한",
+  Confirmation: "확인",
+  "Mouse and controls": "마우스 및 컨트롤",
+  "Colour theme": "색상 테마",
+  "Your own gradient": "나만의 그라데이션",
+  "Fine-tuning": "세부 조정",
+  "First colour": "첫 번째 색",
+  "Second colour": "두 번째 색",
+  Direction: "방향",
+  "Background glow": "배경 빛",
+  Off: "끔",
+  Soft: "은은하게",
+  Strong: "강하게",
+  "Changes apply immediately. Button text stays readable in every theme.":
+    "변경 사항은 바로 적용됩니다. 버튼 글자는 모든 테마에서 읽기 쉽게 유지됩니다.",
+  Red: "빨강",
+  Orange: "주황",
+  Yellow: "노랑",
+  Green: "초록",
+  Teal: "청록",
+  Blue: "파랑",
+  Violet: "보라",
+  Pink: "핑크",
+  Rose: "로즈",
+  Custom: "사용자 지정",
+  "Choose your connection and model.": "연결과 모델을 선택하세요.",
+  "Speak, listen and allow access.": "말하고 듣고 접근을 허용하세요.",
+  "How Opensky acts on your desktop.":
+    "Opensky가 데스크톱에서 작동하는 방식입니다.",
+  "Colours and gradients, made yours.": "색상과 그라데이션을 원하는 대로.",
+  "Start, updates and help.": "시작, 업데이트 및 도움말.",
+});
+Object.assign(simplifiedChinese, {
+  Assistant: "助手",
+  Voice: "语音",
+  Control: "控制",
+  Design: "外观",
+  System: "系统",
+  "Speech and language": "语音和语言",
+  "Access on this device": "此设备的访问权限",
+  Confirmation: "确认",
+  "Mouse and controls": "鼠标和控件",
+  "Colour theme": "颜色主题",
+  "Your own gradient": "自定义渐变",
+  "Fine-tuning": "微调",
+  "First colour": "第一种颜色",
+  "Second colour": "第二种颜色",
+  Direction: "方向",
+  "Background glow": "背景光晕",
+  Off: "关闭",
+  Soft: "柔和",
+  Strong: "强烈",
+  "Changes apply immediately. Button text stays readable in every theme.":
+    "更改立即生效。按钮文字在所有主题中都清晰可读。",
+  Red: "红色",
+  Orange: "橙色",
+  Yellow: "黄色",
+  Green: "绿色",
+  Teal: "青色",
+  Blue: "蓝色",
+  Violet: "紫色",
+  Pink: "粉色",
+  Rose: "玫瑰色",
+  Custom: "自定义",
+  "Choose your connection and model.": "选择连接和模型。",
+  "Speak, listen and allow access.": "说话、聆听和访问权限。",
+  "How Opensky acts on your desktop.": "Opensky 如何操作你的桌面。",
+  "Colours and gradients, made yours.": "颜色和渐变，由你决定。",
+  "Start, updates and help.": "启动、更新和帮助。",
+});
+Object.assign(traditionalChinese, {
+  Assistant: "助理",
+  Voice: "語音",
+  Control: "控制",
+  Design: "外觀",
+  System: "系統",
+  "Speech and language": "語音和語言",
+  "Access on this device": "此裝置的存取權限",
+  Confirmation: "確認",
+  "Mouse and controls": "滑鼠和控制項",
+  "Colour theme": "顏色主題",
+  "Your own gradient": "自訂漸層",
+  "Fine-tuning": "微調",
+  "First colour": "第一種顏色",
+  "Second colour": "第二種顏色",
+  Direction: "方向",
+  "Background glow": "背景光暈",
+  Off: "關閉",
+  Soft: "柔和",
+  Strong: "強烈",
+  "Changes apply immediately. Button text stays readable in every theme.":
+    "變更會立即生效。按鈕文字在所有主題中都清晰可讀。",
+  Red: "紅色",
+  Orange: "橙色",
+  Yellow: "黃色",
+  Green: "綠色",
+  Teal: "青色",
+  Blue: "藍色",
+  Violet: "紫色",
+  Pink: "粉色",
+  Rose: "玫瑰色",
+  Custom: "自訂",
+  "Choose your connection and model.": "選擇連線和模型。",
+  "Speak, listen and allow access.": "說話、聆聽和存取權限。",
+  "How Opensky acts on your desktop.": "Opensky 如何操作你的桌面。",
+  "Colours and gradients, made yours.": "顏色和漸層，由你決定。",
+  "Start, updates and help.": "啟動、更新和說明。",
+});
+
 const translations = {
   __proto__: null,
+  de: typeof german === "undefined" ? require("./i18n-de") : german,
   ko: korean,
   "zh-Hans": simplifiedChinese,
   "zh-Hant": traditionalChinese,
@@ -1338,6 +1462,7 @@ const translations = {
 
 function language(locale) {
   if (/^ko(?:[-_]|$)/i.test(locale)) return "ko";
+  if (/^de(?:[-_]|$)/i.test(locale)) return "de";
   if (!/^zh(?:[-_]|$)/i.test(locale)) return "en";
   // A script subtag takes precedence over the region (e.g. zh-Hans-HK).
   return /^zh[-_](?:Hant|TW|HK|MO)(?:[-_]|$)/i.test(locale)
@@ -1355,16 +1480,24 @@ function translate(locale, text, values = {}) {
   );
 }
 
+// This edition has its own name. The source strings keep the original one, so
+// upstream texts and translations still match after an update.
+const productName = "Skydriver";
+function branded(text) {
+  return typeof text === "string"
+    ? text.replaceAll("Opensky", productName)
+    : text;
+}
+
 // Runs once on the shipped HTML, before provider data or model replies arrive.
 // Text nodes are replaced without touching HTML, controls, or command values.
 function translateDocument(doc, locale) {
   doc.documentElement.lang = locale;
-  if (!Object.hasOwn(translations, locale)) return;
   const nodes = doc.createTreeWalker(doc.body, 4);
   for (let node = nodes.nextNode(); node; node = nodes.nextNode()) {
     if (node.parentElement?.closest("script, style")) continue;
     const key = node.data.trim().replace(/\s+/g, " ");
-    const value = translate(locale, key);
+    const value = branded(translate(locale, key));
     if (value !== key) node.data = value;
   }
   const attrs = ["title", "aria-label", "placeholder", "label"];
@@ -1375,7 +1508,7 @@ function translateDocument(doc, locale) {
       if (element.hasAttribute(attr))
         element.setAttribute(
           attr,
-          translate(locale, element.getAttribute(attr)),
+          branded(translate(locale, element.getAttribute(attr))),
         );
     }
   }
@@ -1383,7 +1516,7 @@ function translateDocument(doc, locale) {
 
 let uiLanguage = "en";
 function tr(text, values) {
-  return translate(uiLanguage, text, values);
+  return branded(translate(uiLanguage, text, values));
 }
 
 function setUiLanguage(locale) {
@@ -1392,4 +1525,10 @@ function setUiLanguage(locale) {
 }
 
 if (typeof module !== "undefined")
-  module.exports = { language, translate, translateDocument };
+  module.exports = {
+    language,
+    translate,
+    translateDocument,
+    branded,
+    productName,
+  };

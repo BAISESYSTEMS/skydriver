@@ -2,12 +2,12 @@
   box-sizing: border-box;
 }
 body {
-  background: #151b28;
-  color: #f0f4ff;
+  background: #1a171a;
+  color: #f6f2f4;
   font: 14px system-ui;
   margin: 0;
   padding: 16px 18px;
-  border: 1px solid #354258;
+  border: 1px solid #453c42;
   height: 100vh;
   display: flex;
   flex-direction: column;
@@ -25,7 +25,7 @@ footer {
 }
 #title {
   margin-left: auto;
-  color: #b9c6db;
+  color: #cdc3c9;
   font-weight: 500;
 }
 main {
@@ -55,7 +55,7 @@ main {
 }
 p,
 kbd {
-  color: #afbed6;
+  color: #c2b7be;
   font: 12px system-ui;
 }
 p {
@@ -65,7 +65,7 @@ button {
   padding: 9px 15px;
   border-radius: 9px;
   color: inherit;
-  background: #273348;
+  background: #332c31;
   border: 0;
   font: 600 14px system-ui;
   cursor: pointer;
@@ -74,8 +74,31 @@ kbd {
   margin-left: auto;
 }
 #allow {
-  background: #245ed5;
+  background: linear-gradient(
+    var(--angle, 135deg),
+    var(--fill-from, #dc3c47),
+    var(--fill-to, #8f0a2c)
+  );
+  color: var(--on, #fff);
 }
 button:hover {
   filter: brightness(120%);
+}
+.from {
+  stop-color: var(--from, #f4434f);
+}
+.to {
+  stop-color: var(--to, #8f0a2c);
+}
+.ring,
+.pointer {
+  fill: none;
+  stroke: var(--on, #fff);
+  stroke-width: 9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.pointer {
+  fill: var(--on, #fff);
+  stroke-width: 5;
 }

@@ -1,3 +1,5 @@
+applyTheme(document);
+sky.on("theme", (theme) => applyTheme(document, theme));
 sky.on("clear", () => document.body.replaceChildren());
 sky.on("mark", (s) => {
   if (s.action === "numbers") {
@@ -26,7 +28,7 @@ sky.on("mark", (s) => {
     line.setAttribute("width", "100%");
     line.setAttribute("height", "100%");
     line.innerHTML =
-      '<line x2="100%" y2="100%" stroke="#267bff" stroke-width="5"/>';
+      '<line x2="100%" y2="100%" style="stroke: var(--fill-to)" stroke-width="5"/>';
     el.append(line);
   }
   document.body.append(el);

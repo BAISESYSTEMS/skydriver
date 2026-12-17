@@ -32,6 +32,27 @@ if (waylandOnly && !wayland) {
 
 const fs = require("node:fs");
 const path = require("node:path");
+// The installed Skydriver always runs with its own features. The source folder
+// still needs the flag.
+const edition =
+  app.isPackaged === true && require("../package.json").skydriver === true;
+const routine =
+  edition ||
+  (process.defaultApp === true && process.argv.includes("--routine"));
+// Someone who installs the app for the first time is asked before each action.
+let cautious = false;
+if (routine) {
+  const data = app.getPath("appData");
+  const earlier = path.join(data, "Opensky-Routine");
+  // Sharing the earlier profile keeps its settings and keys. It also keeps the
+  // installed app and the source folder from running at the same time.
+  // Package checks use an empty folder of their own.
+  const chosen = edition && process.env.SKYDRIVER_PROFILE;
+  cautious = edition && (!!chosen || !fs.existsSync(earlier));
+  const profile = chosen || (cautious ? path.join(data, "Skydriver") : earlier);
+  fs.mkdirSync(profile, { recursive: true });
+  app.setPath("userData", profile);
+}
 const { execFile } = require("node:child_process");
 const { promisify } = require("node:util");
 const { setTimeout: delay } = require("node:timers/promises");
@@ -55,9 +76,16 @@ const {
   localSetup,
   endpoint,
   WhisperUnavailable,
+  setWhisperStarter,
 } = require("./local-services");
+const { WhisperServer } = require("./whisper-server");
+const whisper = new WhisperServer();
+setWhisperStarter((reachable) => whisper.start(reachable));
 const { Subscription, Server } = require("./codex");
 const { OpenRouter, catalog } = require("./openrouter");
+const { Claude } = require("./claude");
+const { ClaudeCode, claudePlan } = require("./claude-code");
+const { Usage, tokenBudget } = require("./usage");
 const { TrustedRouter, trustedRouterModels } = require("./trustedrouter");
 const {
   takeProviderEnvironment,
@@ -68,6 +96,7 @@ const {
   saveConfig,
   codexModels,
   liveModels,
+  claudeModels,
   defaults,
 } = require("./providers");
 const { Updates } = require("./updates");
@@ -93,12 +122,14 @@ const {
   pointerMode,
   movedDuringAction,
   watchMovement,
+  watchShake,
   alignWindowsPointer,
   typeWindowsText,
 } = require("./input-guard");
-const { language, translate } = require("./i18n");
+const { language, translate, branded, productName } = require("./i18n");
+const { normalizeTheme, palette } = require("./theme");
 let locale = "en";
-const tr = (text, values) => translate(locale, text, values);
+const tr = (text, values) => branded(translate(locale, text, values));
 let visibility;
 const provider = () =>
   config.provider || availableKey(config, providerEnv) || "chatgpt";
@@ -149,6 +180,7 @@ function setupHandler(name, fn) {
   if (!waylandOnly) ipcMain.handle(name, fn);
 }
 setupHandler("account", (_, login) => account(login));
+setupHandler("claudePlan", () => claudePlan());
 const shortcuts = new LocalCommands();
 // Keep overlay bounds and input transparency under XWayland. Hyprland handles
 // actual input and capture, including native Wayland clients.
@@ -184,6 +216,11 @@ let config = {},
 const ui = (name, data) =>
   bar && !bar.isDestroyed() && bar.webContents.send("ui", name, data);
 const status = (text) => ui("status", text);
+const { TaskState } = require("./task-state");
+const tasks = routine ? new TaskState((paused) => ui("paused", paused)) : null;
+const usage = routine ? new Usage((totals) => ui("usage", totals)) : null;
+// Only these adapters can pause a Routine task and continue it.
+const resumes = () => ["chatgpt", "claude", "claudecode"].includes(provider());
 const primary = () => screen.getPrimaryDisplay();
 // On GNOME the person picks which display to share.
 const shared = () => {
@@ -193,7 +230,10 @@ const shared = () => {
   return display;
 };
 const apiKey = () => readKey(provider(), config, safeStorage, providerEnv);
+const reviewMode = () =>
+  config.reviewMode || (routine && !cautious ? "never" : "all");
 const guard = new Guard({
+  routine,
   access: platformAccess(),
   bounds: () => {
     if (
@@ -215,6 +255,7 @@ const guard = new Guard({
     const allowed = await approve(proposal, tr, {
       locale,
       display: shared(),
+      colors: palette(config.theme),
       globalKeys: !driver.gnome,
       onVisible: (visible) => {
         ui("review", visible);
@@ -246,7 +287,7 @@ const guard = new Guard({
       await driver.reviewed();
     return allowed;
   },
-  reviewMode: () => config.reviewMode || "all",
+  reviewMode,
   patchMatches,
 });
 const numbers = new Numbers({
@@ -254,7 +295,7 @@ const numbers = new Numbers({
   size: () => primary().bounds,
   show: (points) => mark({ action: "numbers", points }),
   hide: clearOverlay,
-  click: (step) => act([step]),
+  click: (step) => act([step], false, true),
   expire: () => {
     if (!busy && !voice) globalShortcut.unregister("Escape");
     if (!busy) status(tr("Numbers hidden."));
@@ -284,7 +325,8 @@ const permissionState = () =>
   );
 const login = new Login({ app });
 const updates = new Updates({
-  tr,
+  // Releases belong to the original project, so they keep its name.
+  tr: (text, values) => translate(locale, text, values),
   app,
   dialog,
   shell,
@@ -292,17 +334,24 @@ const updates = new Updates({
   busy: () => busy || voice,
   beforeRestart: () => stop(),
   progress: (text) => {
-    tray?.setToolTip(text || (voice ? listeningTip() : "Opensky"));
+    tray?.setToolTip(text || (voice ? listeningTip() : productName));
     ui("updateProgress", text);
   },
 });
-setupHandler("checkUpdates", () => updates.check());
+// Releases of the original project would replace Skydriver.
+setupHandler("checkUpdates", () => (edition ? undefined : updates.check()));
 // Like update checks, pointer tolerance is available without a provider.
 setupHandler("pointerMode", (_, mode) => {
   if (mode !== pointerMode(mode)) throw Error("Unknown pointer tolerance.");
   const next = { ...config, pointerMode: mode };
   fs.writeFileSync(configPath, JSON.stringify(next), { mode: 0o600 });
   config = next;
+});
+setupHandler("theme", (_, theme) => {
+  const next = { ...config, theme: normalizeTheme(theme) };
+  fs.writeFileSync(configPath, JSON.stringify(next), { mode: 0o600 });
+  config = next;
+  overlay?.webContents.send("theme", next.theme);
 });
 setupHandler("startAtLogin", (_, enabled) => {
   if (typeof enabled !== "boolean") throw Error("Choose on or off.");
@@ -326,6 +375,8 @@ function settings() {
   // A broken autostart path must not stop the rest of Settings from loading.
   const loginStatus = login.status();
   return {
+    routine,
+    edition,
     version: app.getVersion(),
     packaged: app.isPackaged,
     automaticUpdates: !!config.automaticUpdates,
@@ -335,15 +386,18 @@ function settings() {
     defaults,
     models: modelSettings(config, providerEnv),
     liveModels,
+    claudeModels,
+    tokenBudget: tokenBudget(config.tokenBudget),
     credentials: credentials(config, providerEnv),
     customBaseUrl: config.customBaseUrl || "",
     language: languageCode(config.language),
     languages: languageCatalog(),
     preferences: config.preferences || "",
     slow: !!config.slow,
-    reviewMode: config.reviewMode || "all",
+    reviewMode: reviewMode(),
     shareControls: config.shareControls === true,
     pointerMode: pointerMode(config.pointerMode),
+    theme: normalizeTheme(config.theme),
     speed: config.speed || "",
     shortcut,
     startAtLogin: loginStatus.enabled,
@@ -486,7 +540,19 @@ async function release() {
   bar.blur();
   if (previous) driver.focus?.(previous);
 }
+let shakeTimer, shake;
+function endShakeWatch() {
+  clearInterval(shakeTimer);
+  shakeTimer = shake = null;
+}
 function watchEscape() {
+  if (routine && !shakeTimer) {
+    shake = watchShake();
+    shake.rebase(screen.getCursorScreenPoint());
+    shakeTimer = setInterval(() => {
+      if (shake(screen.getCursorScreenPoint())) stop("Stopped · Mouse shake");
+    }, 20);
+  }
   if (!globalShortcut.isRegistered("Escape"))
     globalShortcut.register("Escape", () => {
       const now = Date.now();
@@ -521,21 +587,32 @@ function cancel() {
   ui("cancel");
   if (!numbers.active) clearOverlay();
 }
-function stop(message = "") {
+function stop(message = "", discard = false) {
+  endShakeWatch();
   numbers.clear();
   shortcuts.reset();
   clearTimeout(idleTimer);
   clearTimeout(escapeTimer);
-  cancel();
-  live?.close();
-  live = null;
+  const keep = tasks && !discard && resumes() && tasks.task;
+  if (keep && live && !live.closed && (live.threadId || live.resumable)) {
+    live.interrupt();
+  } else {
+    cancel();
+    live?.close();
+    live = null;
+  }
+  if (discard) {
+    tasks?.clear();
+    usage?.clear();
+  }
+  if (keep && tasks.pause() && !message) message = "Paused";
   // Ends GNOME's screen sharing. Only a new command or voice session opens it.
   driver.close?.();
   // Release the OCR pool with the session; a new one is built on demand.
   closeLabelWorker();
   voice = busy = false;
   visibility?.restore();
-  tray?.setToolTip("Opensky");
+  tray?.setToolTip(productName);
   globalShortcut.unregister("Escape");
   ui("reset");
   status(message);
@@ -554,15 +631,23 @@ function finish(message) {
     message = tr("No visible change. Check the result before continuing.");
   guard.reset(numbers.active);
   visibility?.restore();
-  tray?.setToolTip(voice ? listeningTip() : "Opensky");
+  tray?.setToolTip(voice ? listeningTip() : productName);
   disarm();
   busy = false;
   status(message);
   ui("busy", false);
   if (!voice) {
+    endShakeWatch();
     if (!numbers.active) globalShortcut.unregister("Escape");
     ui("release");
     clearTimeout(idleTimer);
+    if (
+      routine &&
+      tasks.task &&
+      !tasks.task.finished &&
+      (live?.threadId || live?.resumable)
+    )
+      return;
     idleTimer = setTimeout(() => {
       live?.close();
       live = null;
@@ -579,6 +664,7 @@ function disarm() {
 }
 function arm() {
   disarm();
+  if (routine) return;
   const moved = watchMovement(config.pointerMode);
   let reading = false;
   const id = (monitor = setInterval(
@@ -670,42 +756,40 @@ async function openProgram(name) {
     return;
   }
   if (linux) return driver.launch(name);
-  if (process.platform === "win32" && windowsApps.includes(name))
+  // Ours also finds Edge through the Start menu.
+  if (
+    process.platform === "win32" &&
+    windowsApps.includes(name) &&
+    !Object.hasOwn(programs, name)
+  )
     return openWindowsApp(name);
   const target = programs[name][mac ? 0 : 1];
   if (mac) await promisify(execFile)("/usr/bin/open", ["-a", target]);
   else if (target.endsWith(".exe"))
-    await new Promise((resolve, reject) => {
-      const child = require("node:child_process").spawn(target, [], {
-        detached: true,
-        stdio: "ignore",
-      });
-      child.once("error", reject);
-      child.once("spawn", () => {
-        child.unref();
-        resolve();
-      });
-    });
+    await require("./windows-launch").launchWindowsApp(target, shell);
   else await shell.openExternal(target);
 }
 let executing;
-async function act(steps, localOnly = false) {
+async function act(steps, localOnly = false, manual = false) {
   validate(steps);
-  return runBatch(steps, localOnly);
+  return runBatch(steps, localOnly, undefined, manual);
 }
 // A workflow resolves names as the desktop changes. Keep ownership of the
 // desktop and the expected pointer for the entire sequence, including waits.
-async function runBatch(steps, localOnly, resolveStep) {
+async function runBatch(steps, localOnly, resolveStep, manual) {
   if (executing === epoch || reviewing())
     throw Error("Paused · Another action is pending.");
   const token = (executing = epoch);
   try {
-    return await execute(steps, localOnly, resolveStep);
+    return await execute(steps, localOnly, resolveStep, manual);
   } finally {
     if (executing === token) executing = undefined;
   }
 }
-async function execute(steps, localOnly, resolveStep) {
+async function execute(steps, localOnly, resolveStep, manual) {
+  // Numbered clicks and workflows are not part of a paused model task.
+  const noted = () =>
+    !localOnly && !manual && !resolveStep && tasks?.task && resumes();
   disarm();
   if (!localOnly) shortcuts.reset();
   const token = epoch;
@@ -720,9 +804,10 @@ async function execute(steps, localOnly, resolveStep) {
     if (reviewed) last = current;
     if (token !== epoch) throw Error("Cancelled");
     if (
-      movedDuringAction(mode, last, current) ||
-      bar.isFocused() ||
-      driver.typing()
+      !routine &&
+      (movedDuringAction(mode, last, current) ||
+        bar.isFocused() ||
+        driver.typing())
     )
       throw Error("Paused · You took control");
     return current;
@@ -753,14 +838,36 @@ async function execute(steps, localOnly, resolveStep) {
         throw Error("Pointer outside the primary display.");
       s = { ...s, x, y };
     }
+    const markChanged = (error) => {
+      if (error.code === "OPENSKY_TARGET_CHANGED") error.stepIndex = index;
+      throw error;
+    };
+    if (noted())
+      tasks.note(
+        "Started " +
+          (index + 1) +
+          ": " +
+          a +
+          (a === "open" ? " " + s.text : "") +
+          "; verify outcome",
+      );
     const before = localOnly
       ? {}
-      : await guard.before(s, check, { requireReview: !!resolveStep });
+      : await guard
+          .before(s, check, { requireReview: !!resolveStep })
+          .catch(markChanged);
     if (token !== epoch) throw Error("Cancelled");
     const verify = async () => {
       if (localOnly) return;
       if (token !== epoch) throw Error("Cancelled");
       const feedback = await guard.after(s, index < steps.length - 1);
+      if (noted())
+        tasks.note(
+          a +
+            (guard.unverified
+              ? ": no visible change"
+              : ": input sent, verify result"),
+        );
       if (feedback) result = [result, feedback].filter(Boolean).join(" ");
     };
     if (before.pressed) {
@@ -793,7 +900,7 @@ async function execute(steps, localOnly, resolveStep) {
       if (token !== epoch) return;
       const file = path.join(
         app.getPath("videos"),
-        "Opensky-" + Date.now() + ".webm",
+        productName + "-" + Date.now() + ".webm",
       );
       await fs.promises.writeFile(file, Buffer.from(data));
       result = localOnly
@@ -802,8 +909,16 @@ async function execute(steps, localOnly, resolveStep) {
       continue;
     }
     if (a === "open") {
-      await openProgram(s.text);
-      if (!localOnly) await delay(220);
+      try {
+        await openProgram(s.text);
+      } catch (error) {
+        if (routine && process.platform === "win32" && !localOnly) {
+          error.code = "OPENSKY_OPEN_FAILED";
+          error.stepIndex = index;
+        }
+        throw error;
+      }
+      if (!localOnly) await delay(routine ? 110 : 220);
       await verify();
       if (guard.unverified) break;
       continue;
@@ -824,17 +939,26 @@ async function execute(steps, localOnly, resolveStep) {
           Math.min(bounds.height - 1, Math.round((s.y * bounds.height) / 1000)),
       };
       const start = last;
-      const frames = config.slow ? 16 : 1;
+      const smooth = routine && !config.slow;
+      const distance = Math.hypot(p.x - start.x, p.y - start.y);
+      const frames = config.slow
+        ? 16
+        : smooth
+          ? Math.min(7, 1 + Math.floor(distance / 95))
+          : 1;
       for (let i = 1; i <= frames; i++) {
         await check();
+        const t = i / frames;
+        const progress = smooth ? t * t * (3 - 2 * t) : t;
         last = {
-          x: Math.round(start.x + ((p.x - start.x) * i) / frames),
-          y: Math.round(start.y + ((p.y - start.y) * i) / frames),
+          x: Math.round(start.x + (p.x - start.x) * progress),
+          y: Math.round(start.y + (p.y - start.y) * progress),
         };
         await driver.move(
           mac || compositor ? last : screen.dipToScreenPoint(last),
         );
-        if (frames > 1) await delay(12);
+        shake?.rebase(last);
+        if (i < frames) await delay(smooth ? 9 : 12);
       }
       if (a.includes("click")) await delay(15);
       if (
@@ -850,13 +974,15 @@ async function execute(steps, localOnly, resolveStep) {
       }
       if (process.platform === "win32")
         alignWindowsPointer(last, observed, screen, driver.move, mode);
+      shake?.rebase(last);
     }
     if (a.includes("click")) {
       if (!localOnly) {
-        await guard.recheck(before, s);
+        await guard.recheck(before, s).catch(markChanged);
         const current = await check();
         if (process.platform === "win32")
           alignWindowsPointer(last, current, screen, driver.move, mode);
+        shake?.rebase(last);
       }
       await driver.click(
         last,
@@ -933,6 +1059,8 @@ function connect() {
   const key = apiKey();
   if (mode === "vercel" && !key)
     throw Error(tr("Add your Vercel AI Gateway API key in Settings."));
+  if (mode === "claude" && !key)
+    throw Error(tr("Add your Claude API key in Settings."));
   if (mode === "deepseek" && !key)
     throw Error(tr("Add your DeepSeek API key in Settings."));
   if (mode === "openrouter" && !key)
@@ -956,7 +1084,10 @@ function connect() {
     vercel: Vercel,
     deepseek: DeepSeek,
     custom: CustomGateway,
+    claude: Claude,
+    claudecode: ClaudeCode,
   }[mode];
+  if (usage) usage.limit = tokenBudget(config.tokenBudget);
   let settled;
   function prepare() {
     if (!reviewing() && visibility.park()) {
@@ -965,6 +1096,12 @@ function connect() {
     }
   }
   return (live = new Client(key, {
+    routine,
+    tasks: resumes() ? tasks : null,
+    usage: resumes() ? usage : null,
+    openProgram,
+    shareControls: config.shareControls === true,
+    unattended: reviewMode() === "never",
     prepare,
     tr,
     provider: mode,
@@ -982,8 +1119,8 @@ function connect() {
     shortcuts,
     workflow: (text) =>
       isWorkflow(text) ? runWorkflow(text, true) : undefined,
-    observe: (frame, share = true) =>
-      guard.observe(frame, share && config.shareControls === true),
+    observe: (frame, share = true, size) =>
+      guard.observe(frame, share && config.shareControls === true, size),
     point: (text) => guard.point(text, config.language),
     partial: (text) => ui("partial", text),
     numbers: (text) => {
@@ -1058,9 +1195,19 @@ setupHandler("getKey", (_, id) => {
     return shell.openExternal("https://trustedrouter.com/console/api-keys");
   if (id === "api")
     return shell.openExternal("https://platform.openai.com/api-keys");
+  if (id === "claude")
+    return shell.openExternal("https://platform.claude.com/settings/keys");
+  if (id === "claudecode")
+    return shell.openExternal("https://code.claude.com/docs/en/setup");
 });
 setupHandler("save", (_, prefs) => {
-  const next = saveConfig(config, prefs, safeStorage, providerEnv);
+  const next = saveConfig(
+    config,
+    prefs,
+    safeStorage,
+    providerEnv,
+    routine && !cautious,
+  );
   if (prefs.provider === "openrouter") {
     const entry = routerList?.find((m) => m.id === prefs.model);
     next.routerAudio = entry?.audio ?? prefs.model === defaults.openrouter;
@@ -1068,7 +1215,7 @@ setupHandler("save", (_, prefs) => {
   }
   fs.writeFileSync(configPath, JSON.stringify(next), { mode: 0o600 });
   config = next;
-  stop();
+  stop("", true);
   return settings();
 });
 ipcMain.on("resize", (event, height, settings) => {
@@ -1083,7 +1230,23 @@ ipcMain.on("resize", (event, height, settings) => {
   showingSettings = settings;
   position(height);
 });
+// The bar draws the tray icon in the theme colours.
+ipcMain.on("trayIcon", (event, picture) => {
+  if (
+    !tray ||
+    !bar ||
+    bar.isDestroyed() ||
+    event.sender !== bar.webContents ||
+    typeof picture !== "string" ||
+    picture.length > 40000 ||
+    !picture.startsWith("data:image/png;base64,")
+  )
+    return;
+  const image = nativeImage.createFromDataURL(picture);
+  if (!image.isEmpty()) tray.setImage(image.resize({ width: 18, height: 18 }));
+});
 ipcMain.on("stop", () => stop());
+ipcMain.on("forget", () => stop("", true));
 ipcMain.on("quit", (event) => {
   if (event.sender === bar?.webContents) app.quit();
 });
@@ -1097,6 +1260,7 @@ ipcMain.on("audio", (_, bytes) => {
 ipcMain.handle("voice", async (_, automatic = false) => {
   if (waylandOnly) throw Error(tr(localOnlyMessage));
   const requested = epoch;
+  clearTimeout(idleTimer);
   if (
     ([
       "studio",
@@ -1105,6 +1269,8 @@ ipcMain.handle("voice", async (_, automatic = false) => {
       "vercel",
       "deepseek",
       "custom",
+      "claude",
+      "claudecode",
     ].includes(provider()) ||
       (provider() === "chatgpt" && config.localVoice)) &&
     !whisperLanguage(config.language)
@@ -1232,7 +1398,8 @@ function runWorkflow(input, voice) {
       // The bar can retain focus on Windows when no other window is open.
       // Pure labels use the same validated path as a direct overlay command.
       // Even one non-label step requires takeover checks from the start.
-      if (steps.every((step) => step.action === "label")) return act(steps);
+      if (steps.every((step) => step.action === "label"))
+        return act(steps, false, true);
       return runBatch(steps, false, resolveStep);
     },
   }).catch((error) => error.message);
@@ -1345,7 +1512,7 @@ ipcMain.on("command", async (event, input) => {
         arm();
         status(tr("Looking…"));
       }
-      if (await guard.point(input, config.language)) {
+      if (target && (await guard.point(input, config.language))) {
         if (token === epoch) finish(tr("Marked"));
         return;
       }
@@ -1392,6 +1559,7 @@ function windowFor(file, options) {
   return win;
 }
 function cleanup() {
+  endShakeWatch();
   numbers.clear();
   guard.reset();
   epoch++;
@@ -1402,6 +1570,7 @@ function cleanup() {
   clearTimeout(escapeTimer);
   clearTimeout(clearMarks);
   updates.schedule(false);
+  whisper.close();
   driver.close?.();
   closeLabelWorker();
   live?.close();
@@ -1489,6 +1658,9 @@ else
       ...primary().bounds,
     });
     overlay.setIgnoreMouseEvents(true);
+    overlay.webContents.on("did-finish-load", () =>
+      overlay.webContents.send("theme", normalizeTheme(config.theme)),
+    );
     bar = windowFor("bar", {
       ...compact,
       ...(mac ? { type: "panel" } : type),
@@ -1524,14 +1696,14 @@ else
         .createFromPath(path.join(__dirname, "../assets/tray.png"))
         .resize({ width: 18, height: 18 }),
     );
-    tray.setToolTip("Opensky");
+    tray.setToolTip(productName);
     tray.setContextMenu(
       Menu.buildFromTemplate([
         { label: tr("Show Opensky"), click: show },
         { label: tr("Stop"), click: () => stop() },
         {
           label: tr("Check for Updates…"),
-          visible: !waylandOnly,
+          visible: !waylandOnly && !edition,
           click: () => updates.check(),
         },
         { type: "separator" },
@@ -1539,7 +1711,7 @@ else
       ]),
     );
     tray.on("click", show);
-    if (!waylandOnly) updates.schedule(config.automaticUpdates);
+    if (!waylandOnly) updates.schedule(!edition && config.automaticUpdates);
     // macOS activates the app on its first launch. That must not reveal a
     // login start; a later Dock click still opens the bar.
     app.on("activate", () => {

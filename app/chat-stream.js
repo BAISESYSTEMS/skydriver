@@ -201,4 +201,4 @@ async function readMessage(response, signal, onText, label = "the model") {
   throw Error("The model response ended early.");
 }
 
-module.exports = { readMessage };
+module.exports = { readMessage, events };

@@ -47,7 +47,9 @@ function repeats(attempt, retry) {
   );
 }
 const stale = () => {
-  throw Error("Paused · The target changed. Ask again.");
+  const error = Error("Paused · The target changed. Ask again.");
+  error.code = "OPENSKY_TARGET_CHANGED";
+  throw error;
 };
 
 class Guard {
@@ -58,8 +60,9 @@ class Guard {
     approve,
     patchMatches,
     showLabel,
+    routine = false,
     delay = wait,
-    reviewMode = () => "all",
+    reviewMode = () => (routine ? "never" : "all"),
   }) {
     Object.assign(this, {
       access,
@@ -68,6 +71,7 @@ class Guard {
       approve,
       patchMatches,
       showLabel,
+      routine,
       delay,
       reviewMode,
     });
@@ -132,7 +136,8 @@ class Guard {
   }
   // Start a read only for a command, never for idle live video. Without
   // permission to share labels, model inference starts without waiting for it.
-  async observe(frame, share = false) {
+  // Claude reads pixel positions, so its labels use the size of the frame.
+  async observe(frame, share = false, size) {
     if (!frame) {
       this.observation = null;
       this.access.close();
@@ -140,8 +145,12 @@ class Guard {
     }
     const current = (this.observation = { frame, map: this.map() });
     if (!share) return "";
-    const controls = await current.map;
-    return this.observation === current ? hints(controls) : "";
+    // Keep the full map for click verification. Optional hints must not
+    // stall an image request while Windows enumerates a large control tree.
+    const controls = this.routine
+      ? await Promise.race([current.map, wait(45, [])])
+      : await current.map;
+    return this.observation === current ? hints(controls, size) : "";
   }
   takeFrame() {
     const cached = this.cached;
@@ -184,11 +193,7 @@ class Guard {
     }
     // A target must still look as it did in the proposal after confirmation.
     // This also protects unlabelled controls and apps with no accessibility API.
-    {
-      const now = await this.read();
-      signal.throwIfAborted();
-      if (!this.patchMatches(frame, now, step)) stale();
-    }
+    await this.verifyFrame(frame, step);
     await check();
     if (!item) return { frame };
     if (centerButton(step, item)) {
@@ -223,13 +228,25 @@ class Guard {
     }
     return { frame, target: item.target };
   }
+  async verifyFrame(frame, step, target) {
+    const { signal } = this;
+    for (let attempt = 0; ; attempt++) {
+      const now = await this.read();
+      signal.throwIfAborted();
+      if (this.patchMatches(frame, now, step)) return;
+      if (!this.routine || attempt || !now) stale();
+      // A transient animation can disappear. Never replace the baseline.
+      await this.delay(120);
+      signal.throwIfAborted();
+      if (target && !(await this.access.run("matches", target))) stale();
+      signal.throwIfAborted();
+    }
+  }
   async recheck({ target, frame }, step) {
     const { signal } = this;
     if (target && !(await this.access.run("matches", target))) stale();
     signal.throwIfAborted();
-    const now = await this.read();
-    signal.throwIfAborted();
-    if (!this.patchMatches(frame, now, step)) stale();
+    await this.verifyFrame(frame, step, target);
   }
   async after(step, more) {
     if (!mutates(step)) return "";
@@ -242,7 +259,10 @@ class Guard {
       if (!frame) throw Error("No current screen. Paused.");
       return frame;
     };
+    // Focusing a text box changes little more than the caret. Routine goes on
+    // to type in the same batch, so any change on the screen counts there.
     const local =
+      !this.routine &&
       step.action.includes("click") &&
       Number.isFinite(step.x) &&
       Number.isFinite(step.y);
@@ -250,9 +270,12 @@ class Guard {
       frame === observation.frame ||
       (local && this.patchMatches(observation.frame, frame, step));
     let frame = await next();
+    // Pay for another sample only if the first frame looks unchanged. A new
+    // app can take longer to draw. Waiting locally avoids a second model round.
+    const samples = this.routine && step.action === "open" ? 7 : 1;
     let same = unchanged(frame);
-    if (same) {
-      await this.delay(120);
+    for (let i = 0; i < samples && same; i++) {
+      await this.delay(i ? 220 : 120);
       frame = await next();
       same = unchanged(frame);
     }

@@ -1,3 +1,7 @@
+[← Skydriver](../README.md)
+
+These estimates were written by Saad Kamal for [Opensky](https://github.com/saadkamal/opensky/blob/main/docs/costs.md). The connections work the same way in Skydriver. The table leaves out the Claude connections.
+
 # What does an hour of Opensky cost?
 
 **Opensky is free.** If you use an API key, your provider charges for usage. I priced out an hour with 30 short voice commands.
@@ -43,7 +47,7 @@ I calculated each total before rounding. The five- and eight-hour columns repeat
 ## Can I use it without an API key?
 
 - **Built-in commands** like `open calculator` and `screenshot` run on your computer for free.
-- **[Ollama, MonstarX Studio and MiniCPM Live](local.md)** run on your computer. There’s no per-request fee. You supply the hardware, electricity and model downloads.
+- **[Ollama, MonstarX Studio and MiniCPM Live](https://github.com/saadkamal/opensky/blob/main/docs/local.md)** run on your computer. There’s no per-request fee. You supply the hardware, electricity and model downloads.
 - **ChatGPT via Codex** uses your [plan allowance](https://developers.openai.com/codex/pricing/). Within that allowance there’s no separate API bill. Fast and Ultrafast can use more of your allowance. I left subscriptions and extra credits out of the table because limits and model access vary by plan.
 
 ## What changes with Gemini Live?

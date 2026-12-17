@@ -283,3 +283,32 @@ test("Windows retries transient stick drift once and requires an exact final cur
     assert.deepEqual(moves, Array(attempts).fill(point(-1000, 600)));
   }
 });
+test("Routine needs four strong alternating strokes in a short interval", () => {
+  const { watchShake } = require("../app/input-guard");
+  for (const axis of ["x", "y"]) {
+    const shake = watchShake();
+    const points = [0, 40, 105, 150, 135, 0, 130, 15];
+    assert.deepEqual(
+      points.map((p, i) => shake({ x: 0, y: 0, [axis]: p }, i * 70)),
+      [false, false, false, false, false, false, false, true],
+    );
+  }
+});
+test("Routine ignores jitter, long moves, slow reversals and app jumps", () => {
+  const { watchShake } = require("../app/input-guard");
+  for (const [points, interval] of [
+    [[0, 12, 0, 18, 30, 0, 45, 0], 20],
+    [[0, 500, 900, 1500, 1800, 0], 60],
+    [[0, 200, 0, 200, 0, 200, 0], 450],
+  ]) {
+    const shake = watchShake();
+    points.forEach((x, i) =>
+      assert.equal(shake(point(x), i * interval), false),
+    );
+  }
+  const shake = watchShake();
+  for (const x of [0, 900, 0, 900, 0, 900]) {
+    shake.rebase(point(x));
+    assert.equal(shake(point(x + 1)), false);
+  }
+});

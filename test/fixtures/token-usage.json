@@ -1,0 +1,176 @@
+{
+  "voice": [
+    {
+      "role": "main",
+      "thread": "t1",
+      "total": {
+        "totalTokens": 13664,
+        "inputTokens": 13610,
+        "cachedInputTokens": 0,
+        "cacheWriteInputTokens": 0,
+        "outputTokens": 54,
+        "reasoningOutputTokens": 0
+      }
+    },
+    {
+      "role": "main",
+      "thread": "t1",
+      "total": {
+        "totalTokens": 27459,
+        "inputTokens": 27369,
+        "cachedInputTokens": 13607,
+        "cacheWriteInputTokens": 0,
+        "outputTokens": 90,
+        "reasoningOutputTokens": 0
+      }
+    },
+    {
+      "role": "main",
+      "thread": "t1",
+      "total": {
+        "totalTokens": 41395,
+        "inputTokens": 41296,
+        "cachedInputTokens": 27313,
+        "cacheWriteInputTokens": 0,
+        "outputTokens": 99,
+        "reasoningOutputTokens": 0
+      }
+    }
+  ],
+  "apps": [
+    {
+      "role": "main",
+      "thread": "t2",
+      "total": {
+        "totalTokens": 13609,
+        "inputTokens": 13562,
+        "cachedInputTokens": 0,
+        "cacheWriteInputTokens": 0,
+        "outputTokens": 47,
+        "reasoningOutputTokens": 0
+      }
+    },
+    {
+      "role": "main",
+      "thread": "t2",
+      "total": {
+        "totalTokens": 51424,
+        "inputTokens": 51329,
+        "cachedInputTokens": 13559,
+        "cacheWriteInputTokens": 0,
+        "outputTokens": 95,
+        "reasoningOutputTokens": 0
+      }
+    },
+    {
+      "role": "main",
+      "thread": "t2",
+      "total": {
+        "totalTokens": 89474,
+        "inputTokens": 89344,
+        "cachedInputTokens": 51273,
+        "cacheWriteInputTokens": 0,
+        "outputTokens": 130,
+        "reasoningOutputTokens": 0
+      }
+    },
+    {
+      "role": "main",
+      "thread": "t2",
+      "total": {
+        "totalTokens": 127611,
+        "inputTokens": 127447,
+        "cachedInputTokens": 89285,
+        "cacheWriteInputTokens": 0,
+        "outputTokens": 164,
+        "reasoningOutputTokens": 0
+      }
+    },
+    {
+      "role": "main",
+      "thread": "t2",
+      "total": {
+        "totalTokens": 165859,
+        "inputTokens": 165633,
+        "cachedInputTokens": 127385,
+        "cacheWriteInputTokens": 0,
+        "outputTokens": 226,
+        "reasoningOutputTokens": 0
+      }
+    },
+    {
+      "role": "main",
+      "thread": "t2",
+      "total": {
+        "totalTokens": 204201,
+        "inputTokens": 203924,
+        "cachedInputTokens": 165568,
+        "cacheWriteInputTokens": 0,
+        "outputTokens": 277,
+        "reasoningOutputTokens": 0
+      }
+    },
+    {
+      "role": "main",
+      "thread": "t2",
+      "total": {
+        "totalTokens": 242591,
+        "inputTokens": 242289,
+        "cachedInputTokens": 203856,
+        "cacheWriteInputTokens": 0,
+        "outputTokens": 302,
+        "reasoningOutputTokens": 0
+      }
+    }
+  ],
+  "analyses": [
+    {
+      "role": "helper",
+      "thread": "t3",
+      "total": {
+        "totalTokens": 11149,
+        "inputTokens": 11135,
+        "cachedInputTokens": 5504,
+        "cacheWriteInputTokens": 0,
+        "outputTokens": 14,
+        "reasoningOutputTokens": 0
+      }
+    },
+    {
+      "role": "helper",
+      "thread": "t4",
+      "total": {
+        "totalTokens": 11149,
+        "inputTokens": 11135,
+        "cachedInputTokens": 5504,
+        "cacheWriteInputTokens": 0,
+        "outputTokens": 14,
+        "reasoningOutputTokens": 0
+      }
+    },
+    {
+      "role": "main",
+      "thread": "t5",
+      "total": {
+        "totalTokens": 13638,
+        "inputTokens": 13587,
+        "cachedInputTokens": 0,
+        "cacheWriteInputTokens": 0,
+        "outputTokens": 51,
+        "reasoningOutputTokens": 0
+      }
+    },
+    {
+      "role": "main",
+      "thread": "t5",
+      "total": {
+        "totalTokens": 27422,
+        "inputTokens": 27360,
+        "cachedInputTokens": 13584,
+        "cacheWriteInputTokens": 0,
+        "outputTokens": 62,
+        "reasoningOutputTokens": 0
+      }
+    }
+  ]
+}

@@ -1,6 +1,7 @@
 const { languageCode } = require("./languages");
 const { localModel, studioId } = require("./local-services");
 const { normalizeBaseUrl } = require("./gateway-url");
+const { tokenBudget } = require("./usage");
 const reviewModes = ["all", "clicks", "never"];
 const names = {
   api: "OpenAI",
@@ -11,6 +12,7 @@ const names = {
   trustedrouter: "TrustedRouter",
   routerlive: "OpenRouter",
   gemini: "Google Gemini",
+  claude: "Claude",
 };
 const slots = {
   api: "secret",
@@ -21,6 +23,7 @@ const slots = {
   trustedrouter: "trustedRouterSecret",
   routerlive: "routerSecret",
   gemini: "geminiSecret",
+  claude: "claudeSecret",
 };
 const variables = {
   api: "OPENAI_API_KEY",
@@ -31,6 +34,7 @@ const variables = {
   trustedrouter: "TRUSTEDROUTER_API_KEY",
   routerlive: "OPENROUTER_API_KEY",
   gemini: "GEMINI_API_KEY",
+  claude: "ANTHROPIC_API_KEY",
 };
 // Read only the provider settings we use. Keep credentials out of the
 // environment inherited by helpers, browsers and other apps we start.
@@ -51,6 +55,14 @@ const liveModels = {
   gemini: ["gemini-4-live", "gemini-3.8-live"],
   routerlive: ["google/gemini-3.8-live"],
 };
+// The adapter sends pixel coordinates at this image size and relies on
+// adaptive thinking. Only offer models that support both.
+const claudeModels = [
+  "claude-opus-5-5",
+  "claude-sonnet-5-5",
+  "claude-haiku-5-5",
+  "claude-fable-5-2",
+];
 const defaults = {
   api: "gpt-realtime-2.1",
   vercel: "google/gemini-4-neon-fast",
@@ -64,9 +76,12 @@ const defaults = {
   studio: "",
   minicpm: "MiniCPM-o 4.5",
   chatgpt: "",
+  claude: claudeModels[0],
+  claudecode: claudeModels[0],
 };
 
 // Keep existing fallback priority so adding another key does not reroute requests.
+// A Claude key alone never selects Claude. That takes an explicit choice.
 function availableKey(config, env = process.env) {
   return [
     "gemini",
@@ -137,7 +152,13 @@ function validModel(id, model) {
     return !!model.trim() && /^[^\p{Cc}]{1,256}$/u.test(model);
   return /^[~a-zA-Z0-9._:/-]{1,160}$/.test(model);
 }
-function saveConfig(config, prefs, storage, env = process.env) {
+function saveConfig(
+  config,
+  prefs,
+  storage,
+  env = process.env,
+  routine = false,
+) {
   const { provider: id, model, key, remove } = prefs;
   if (!Object.hasOwn(defaults, id)) throw Error("Unknown connection.");
   if (!validModel(id, model)) throw Error("Choose a model first.");
@@ -145,6 +166,8 @@ function saveConfig(config, prefs, storage, env = process.env) {
     throw Error("Use a locally installed model.");
   if (liveModels[id] && !liveModels[id].includes(model))
     throw Error("Select a supported Gemini Live model.");
+  if (["claude", "claudecode"].includes(id) && !claudeModels.includes(model))
+    throw Error("Select a supported Claude model.");
   // Settings resubmits the previous approval level on every save. A new
   // connection or custom API root must not inherit it silently.
   const customRoot = id === "custom" ? normalizeBaseUrl(prefs.baseUrl) : null;
@@ -161,7 +184,9 @@ function saveConfig(config, prefs, storage, env = process.env) {
       ? prefs.reviewMode
       : reviewModes.includes(config.reviewMode)
         ? config.reviewMode
-        : "all",
+        : routine
+          ? "never"
+          : "all",
     shareControls: id !== "minicpm" && prefs.shareControls === true,
     localVoice:
       id === "chatgpt" && typeof prefs.localVoice === "boolean"
@@ -177,8 +202,10 @@ function saveConfig(config, prefs, storage, env = process.env) {
     preferences: prefs.preferences.slice(0, 3000),
     onboarded: true,
     autoListen: !!prefs.autoListen,
+    tokenBudget: tokenBudget(prefs.tokenBudget ?? config.tokenBudget),
   };
-  if (connectionChanged) next.reviewMode = "all";
+  // Routine acts without asking unless someone turns approval on.
+  if (connectionChanged && !routine) next.reviewMode = "all";
   if (id === "custom") {
     next.customBaseUrl = customRoot;
     if (config.customBaseUrl !== next.customBaseUrl) {
@@ -193,6 +220,10 @@ function saveConfig(config, prefs, storage, env = process.env) {
     if (key) {
       if (activeVariable(id, next, env))
         throw Error("The environment key is active.");
+      if (id === "claude" && !key.startsWith("sk-ant-"))
+        throw Error("Use a Claude API key beginning with sk-ant-.");
+      if (id !== "claude" && id !== "custom" && key.startsWith("sk-ant-"))
+        throw Error("Choose Claude for this key.");
       if (
         id !== "trustedrouter" &&
         id !== "custom" &&
@@ -284,6 +315,7 @@ module.exports = {
   codexModels,
   routerModels,
   liveModels,
+  claudeModels,
   defaults,
   reviewModes,
 };

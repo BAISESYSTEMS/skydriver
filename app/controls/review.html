@@ -7,11 +7,19 @@
       content="default-src 'none'; img-src 'self' data:; style-src 'self'"
     />
     <link rel="stylesheet" href="review.css" />
-    <title>Opensky</title>
+    <title>Skydriver</title>
   </head>
   <body>
     <header>
-      <img class="icon" alt="" src="../../assets/icon.png" />Opensky
+      <svg class="icon" viewBox="0 0 128 128" aria-hidden="true">
+        <linearGradient id="fill" x1="0.1" y1="0" x2="0.9" y2="1">
+          <stop class="from" />
+          <stop class="to" offset="1" />
+        </linearGradient>
+        <rect width="128" height="128" rx="38" fill="url(#fill)" />
+        <path class="ring" d="M101.3 56.7A38 38 0 1 1 71.3 26.7" />
+        <path class="pointer" d="M92 36L42 56L66 62L72 86Z" /></svg
+      >Skydriver
       <span id="title"></span>
     </header>
     <main>

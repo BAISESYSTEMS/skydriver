@@ -5,13 +5,13 @@ body:
     attributes:
       value: |
         Please use sample data and remove private prompts, screenshots and keys.
-        [Report security issues privately](https://github.com/saadkamal/opensky/security/advisories/new).
+        [Report security issues privately](https://github.com/BAISESYSTEMS/skydriver/security/advisories/new).
   - type: input
     id: environment
     attributes:
-      label: Which version of Opensky and which desktop are you using?
+      label: Which version of Skydriver and which desktop are you using?
       description: Include your OS, processor architecture, desktop session and display scale if you know them.
-      placeholder: Opensky 0.6.0, Omarchy, x64, Hyprland, one display at 125%
+      placeholder: Skydriver 0.8.0, Windows 11 24H2, one display at 125%
     validations:
       required: true
   - type: dropdown
@@ -19,8 +19,11 @@ body:
     attributes:
       label: Which connection were you using?
       options:
+        - Installation or start
         - Built-in command
         - ChatGPT subscription · Codex
+        - Claude subscription · Claude Code
+        - Claude API
         - Gemini Live · Google AI Studio
         - Gemini Live · OpenRouter
         - OpenAI API · Realtime

@@ -12,6 +12,17 @@ const chinese = [..."零一二三四五六七八九"];
 for (const tens of ["十", "二十", "三十", "四十"]) {
   chinese.push(tens, ...chinese.slice(1, 10).map((one) => tens + one));
 }
+const german = {};
+const units = "null ein zwei drei vier fünf sechs sieben acht neun".split(" ");
+"null eins zwei drei vier fünf sechs sieben acht neun zehn elf zwölf dreizehn vierzehn fünfzehn sechzehn siebzehn achtzehn neunzehn"
+  .split(" ")
+  .forEach((word, i) => (german[word] = i));
+["zwanzig", "dreißig", "vierzig"].forEach((tens, i) => {
+  german[tens] = 20 + i * 10;
+  units.slice(1).forEach((unit, j) => {
+    german[unit + "und" + tens] = 21 + i * 10 + j;
+  });
+});
 const limit = 48;
 const lifetime = 20000;
 
@@ -34,6 +45,33 @@ function numberCommand(input, active = false, language) {
   const text = spoken(input);
   if (/^show (?:the )?numbers$/.test(text)) return "show";
   if (/^hide (?:the )?numbers$/.test(text)) return "hide";
+  if (["de", "auto"].includes(language)) {
+    const phrase = text.replace(/^bitte,? /, "").replace(/,? bitte$/, "");
+    if (
+      /^(?:zeige?|zeig mir) (?:mir )?(?:die |alle )?nummern(?: an)?$/.test(
+        phrase,
+      ) ||
+      /^nummern (?:an)?zeigen$/.test(phrase)
+    )
+      return "show";
+    if (
+      /^(?:nummern (?:ausblenden|verstecken)|(?:blende|verstecke) (?:die )?nummern(?: aus)?)$/.test(
+        phrase,
+      )
+    )
+      return "hide";
+    const pick =
+      /^(?:klicke?|drücke?)(?: (?:auf )?(?:die )?(nummer )?(.+))?$/.exec(
+        phrase,
+      );
+    if (pick) {
+      const [, named, value = ""] = pick;
+      const index = /^[1-9]\d?$/.test(value) ? Number(value) : german[value];
+      if (index > 0 && index <= limit) return index;
+      if (active || named || /^[+\-#]?\d/.test(value) || index != null)
+        return 0;
+    }
+  }
   const match = /^click (?:number )?(.+)$/.exec(text);
   if (!match) return active && text === "click" ? 0 : undefined;
   const value = match[1].replaceAll("-", " ");

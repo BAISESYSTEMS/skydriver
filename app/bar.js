@@ -9,6 +9,7 @@ function preview(text) {
   input.placeholder = spoken || hint;
 }
 function applyLanguage(settings) {
+  document.body.classList.toggle("routine", !!settings.routine);
   const entry = settings.languages.find((l) => l.id === settings.language);
   wording = entry?.status;
   input.lang = $("answer").lang = entry?.id || "";
@@ -79,13 +80,34 @@ function refresh() {
       ? wording?.working || tr("Working")
       : "";
   $("identity").classList.toggle("listening", voice);
+  $("identity").classList.toggle("working", busy);
   syncResponse();
 }
 let whisperAttempt = 0;
+// Known app messages appear in the interface language. A model's answer has no
+// entry and stays exactly as written.
+function notice(text) {
+  const known = translate(uiLanguage, text);
+  return known === text ? text : branded(known);
+}
 function status(text, whisperHelp = false) {
   whisperAttempt++;
   $("whisperHelp").hidden = !whisperHelp;
   $("whisperCheck").disabled = false;
+  if (text === "Paused" && !$("pausedTask").hidden) text = "";
+  // Avoid resizing the floating window on every intermediate action.
+  if (
+    prefs?.routine &&
+    busy &&
+    /^(Thinking|Checking|Looking|Connecting to ChatGPT|click|double click|right click|press|scroll|type|move|open|wait)…$/.test(
+      text,
+    )
+  ) {
+    $("answer").textContent = "";
+    $("state").textContent = wording?.working || tr("Working");
+    syncResponse();
+    return;
+  }
   const answer = $("answer");
   const { scrollTop, scrollHeight, clientHeight, textContent } = answer;
   const atBottom = scrollHeight - clientHeight - scrollTop <= 1;
@@ -95,13 +117,45 @@ function status(text, whisperHelp = false) {
       ? wording.listening + "…"
       : wording && text === "Done"
         ? wording.done
-        : text;
+        : notice(text);
   syncResponse();
   // Keep the reader's place only while the same reply is growing or finishing.
   answer.scrollTop =
     !atBottom && answer.textContent.startsWith(textContent)
       ? scrollTop
       : answer.scrollHeight;
+}
+// Totals for the current task, helpers listed separately.
+function showUsage(data) {
+  const line = $("usage");
+  line.hidden = !data?.main || !(data.main.total + data.helpers.total);
+  if (line.hidden) return;
+  const n = (value) => value.toLocaleString(uiLanguage);
+  const { main, helpers, spent, limit } = data;
+  line.textContent =
+    tr("{total} tokens · {cached} cached", {
+      total: n(main.total + helpers.total),
+      cached: n(main.cached + helpers.cached),
+    }) +
+    (helpers.total
+      ? " · " + tr("helpers {total}", { total: n(helpers.total) })
+      : "");
+  line.title = [
+    tr(
+      "Main thread {total} (input {input}, of which cached {cached}, output {output})",
+      {
+        total: n(main.total),
+        input: n(main.input),
+        cached: n(main.cached),
+        output: n(main.output),
+      },
+    ),
+    tr("Helpers {total}", { total: n(helpers.total) }),
+    ...(limit
+      ? [tr("Budget {spent} of {limit}", { spent: n(spent), limit: n(limit) })]
+      : []),
+  ].join("\n");
+  line.classList.toggle("high", limit > 0 && spent >= limit / 2);
 }
 function fail(e) {
   status(
@@ -114,6 +168,11 @@ input.oninput = () => {
     sky.send("warm");
 };
 $("dismiss").onclick = () => status("");
+$("resumeTask").onclick = () => {
+  $("pausedTask").hidden = true;
+  sky.send("command", "Continue");
+};
+$("forgetTask").onclick = () => sky.send("forget");
 $("whisperGuide").onclick = async () => {
   const attempt = whisperAttempt;
   try {
@@ -324,6 +383,12 @@ sky.on("ui", async (name, data) => {
     case "focus":
       input.focus();
       break;
+    case "usage":
+      showUsage(data);
+      break;
+    case "paused":
+      $("pausedTask").hidden = !data;
+      break;
     case "review":
       $("approval").hidden = !data;
       syncResponse();
@@ -338,7 +403,9 @@ sky.on("ui", async (name, data) => {
       preview(data);
       break;
     case "busy":
+      if (busy === data) break;
       if (data && !$("whisperHelp").hidden) status("");
+      if (data && prefs?.routine) $("answer").textContent = "";
       busy = data;
       refresh();
       break;
