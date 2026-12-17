@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="{{lang}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<meta name="description" content="{{description}}">
+<link rel="canonical" href="https://skydriver.pau1.cloud/{{self}}">
+<link rel="alternate" hreflang="en" href="https://skydriver.pau1.cloud/">
+<link rel="alternate" hreflang="de" href="https://skydriver.pau1.cloud/de/">
+<link rel="icon" href="{{root}}icon.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:title" content="{{title}}">
+<meta property="og:description" content="{{description}}">
+<meta property="og:url" content="https://skydriver.pau1.cloud/{{self}}">
+<meta property="og:image" content="https://skydriver.pau1.cloud/social.png">
+<meta name="twitter:card" content="summary_large_image">
+<style>:root{--a:{{a}};--b:{{b}};--on:{{on}};--link:{{link}}}
+{{css}}</style>
+</head>
+<body>
+<header class="hero">
+  <nav aria-label="{{navLabel}}">
+    <a class="brand" href="#top" id="top"><svg viewBox="0 0 128 128" aria-hidden="true">{{mark}}</svg>Skydriver</a>
+    <a href="#connect">{{navConnect}}</a>
+    <a href="#before">{{navBefore}}</a>
+    <a href="#contribute">{{navContribute}}</a>
+    <a href="{{gh}}">GitHub</a>
+    <a href="{{other}}" hreflang="{{otherLang}}" lang="{{otherLang}}">{{otherName}}</a>
+  </nav>
+  <h1>{{h1}}</h1>
+  <div class="stage">
+    <div class="try">
+      <form class="bar" id="bar">
+        <span class="logo"><svg viewBox="0 0 128 128" aria-hidden="true">{{mark}}</svg></span>
+        <span class="field">
+          <label class="sr" for="say">{{barLabel}}</label>
+          <input id="say" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="{{placeholder}}">
+          <output id="reply" for="say">{{reply}}</output>
+        </span>
+        <button class="run" aria-label="{{runLabel}}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
+      </form>
+      <p class="chips"><span>{{tryLabel}}</span>
+          {{chips}}</p>
+    </div>
+    <div class="pitch">
+      <p>{{lead}}</p>
+      <a class="get" href="{{setup}}">{{download}}</a>
+      <p class="fine">{{downloadNote}}</p>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section id="connect" class="split">
+    <div>
+      <h2>{{connectTitle}}</h2>
+      <p>{{connectText}}</p>
+      <dl>
+            {{connectRows}}
+      </dl>
+    </div>
+    <img src="{{root}}img/connection-{{lang}}.webp" width="960" height="{{hConnection}}" alt="{{altConnection}}">
+  </section>
+
+  <section class="split flip">
+    <div>
+      <h2>{{approveTitle}}</h2>
+      <p>{{approveText}}</p>
+      <p>{{approveStop}}</p>
+    </div>
+    <img src="{{root}}img/control-{{lang}}.webp" width="960" height="{{hControl}}" loading="lazy" alt="{{altControl}}">
+  </section>
+
+  <section class="split" id="themes">
+    <div>
+      <h2>{{themeTitle}}</h2>
+      <p>{{themeText}}</p>
+      <div class="swatches" role="group" aria-label="{{themeGroup}}">
+          {{swatches}}
+      </div>
+    </div>
+    <img id="themeShot" src="{{root}}img/theme-red-{{lang}}.webp" width="960" height="1136" loading="lazy" alt="{{altTheme}}">
+  </section>
+
+  <section>
+    <h2>{{compareTitle}}</h2>
+    <p>{{compareText}}</p>
+    <div class="scroll" tabindex="0" role="region" aria-label="{{compareTitle}}">
+      <table>
+        <thead><tr><td></td><th scope="col">Skydriver 0.8.0</th><th scope="col">Opensky 0.8.0</th></tr></thead>
+        <tbody>
+            {{compareRows}}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="before">
+    <h2>{{beforeTitle}}</h2>
+    <dl class="limits">
+          {{limitRows}}
+    </dl>
+  </section>
+</main>
+
+<section id="contribute" class="join">
+  <h2>{{helpTitle}}</h2>
+  <p>{{helpText}}</p>
+  <ul>
+          {{helpRows}}
+  </ul>
+  <p class="actions"><a class="get" href="{{gh}}/issues">{{helpIssues}}</a> <a href="{{gh}}/blob/main/CONTRIBUTING.md">{{helpGuide}}</a></p>
+</section>
+
+<footer>
+  <p>{{footer}}</p>
+  <p>{{privacy}}</p>
+</footer>
+
+<dialog id="review" aria-labelledby="reviewAction">
+  <form method="dialog">
+    <p class="who"><svg viewBox="0 0 128 128" aria-hidden="true">{{mark}}</svg>Skydriver <span>{{reviewTitle}}</span></p>
+    <h3 id="reviewAction">{{reviewClick}}</h3>
+    <p id="reviewTarget"></p>
+    <div><button value="cancel">{{cancel}}</button><button value="allow" class="run">{{allow}}</button></div>
+  </form>
+</dialog>
+<div id="marks" aria-hidden="true"></div>
+<script>{{js}}</script>
+</body>
+</html>

@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skydriver: tell your computer what to do</title>
+<meta name="description" content="A free, open-source desktop assistant for Windows. Type or say what you want. Skydriver opens apps, clicks and types with your ChatGPT or Claude plan, an API key or a local model.">
+<link rel="canonical" href="https://skydriver.pau1.cloud/">
+<link rel="alternate" hreflang="en" href="https://skydriver.pau1.cloud/">
+<link rel="alternate" hreflang="de" href="https://skydriver.pau1.cloud/de/">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Skydriver: tell your computer what to do">
+<meta property="og:description" content="A free, open-source desktop assistant for Windows. Type or say what you want. Skydriver opens apps, clicks and types with your ChatGPT or Claude plan, an API key or a local model.">
+<meta property="og:url" content="https://skydriver.pau1.cloud/">
+<meta property="og:image" content="https://skydriver.pau1.cloud/social.png">
+<meta name="twitter:card" content="summary_large_image">
+<style>:root{--a:#da3446;--b:#8f0a2c;--on:#ffffff;--link:#c2273e}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:#fff;color:#1f1518;font:1.0625rem/1.6 "Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,sans-serif}
+h1,h2,h3{font-family:"Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,sans-serif;text-wrap:balance;margin:0}
+h2{font-size:clamp(1.9rem,4vw,3rem);line-height:1.08;letter-spacing:-.025em;font-weight:650;margin-bottom:1.25rem}
+p{margin:0 0 1rem;max-width:62ch;text-wrap:pretty}
+a{color:var(--link);text-underline-offset:.18em}
+:focus-visible{outline:3px solid currentColor;outline-offset:3px;border-radius:6px}
+img{max-width:100%;height:auto;display:block}
+button{font:inherit;cursor:pointer}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.hero{background:linear-gradient(135deg,var(--a),var(--b));color:var(--on);min-height:100svh;padding:1.25rem clamp(1.25rem,5vw,5rem) clamp(2.5rem,6vh,5rem);display:flex;flex-direction:column}
+nav{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1.75rem}
+nav a{color:inherit;text-decoration:none;padding:.35rem 0}
+nav a:hover{text-decoration:underline}
+.brand{display:flex;align-items:center;gap:.55rem;font-weight:650;font-size:1.2rem;margin-right:auto}
+.brand svg{width:2rem;height:2rem}
+.hero svg path{stroke:currentColor;fill:none}
+.hero svg path+path{fill:currentColor}
+h1{font-size:clamp(3rem,11.2vw,11rem);line-height:.94;letter-spacing:-.05em;font-weight:700;margin:auto 0 clamp(2rem,6vh,4.5rem);padding-top:3rem}
+.stage{display:grid;grid-template-columns:minmax(0,34rem) minmax(0,26rem);justify-content:space-between;gap:2.5rem 4rem;align-items:start}
+.bar{display:flex;align-items:center;gap:.8rem;background:#fff;color:#1f1518;border-radius:1.5rem;padding:.7rem .75rem;box-shadow:0 1.2rem 3rem rgb(20 0 6/.32)}
+.logo,.run{flex:none;width:3rem;height:3rem;border:0;border-radius:.95rem;background:linear-gradient(135deg,var(--a),var(--b));color:var(--on);display:grid;place-items:center}
+.logo svg{width:2.1rem}
+.bar .run{border-radius:50%}
+.run svg{width:1.4rem}
+.hero .run svg path{stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.field{flex:1;min-width:0}
+.field input{width:100%;border:0;background:none;color:inherit;font:inherit;font-size:1.2rem;padding:0;outline:0}
+.bar:focus-within{outline:3px solid var(--on);outline-offset:4px}
+.field input::placeholder{color:#75666b}
+output{display:block;font-size:.88rem;line-height:1.35;color:#65565b}
+.chips{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin:1.1rem 0 0}
+.chips button{border:1px solid currentColor;background:none;color:inherit;border-radius:.6rem;padding:.3rem .7rem;font-size:.95rem}
+.chips button:hover{background:var(--on);color:var(--b)}
+.pitch p:first-child{font-size:1.2rem;line-height:1.5}
+.get{display:inline-block;font-weight:650;text-decoration:none;border-radius:.8rem;padding:.8rem 1.25rem;background:var(--on);color:var(--b)}
+.get:hover{text-decoration:underline}
+.fine{font-size:.9rem;margin:.8rem 0 0}
+main{max-width:76rem;margin:auto;padding:0 clamp(1.25rem,5vw,3rem)}
+main>section{padding-block:clamp(4rem,10vw,7.5rem) 0}
+.split{display:grid;grid-template-columns:1fr minmax(0,27rem);gap:2.5rem clamp(2.5rem,8vw,7rem);align-items:center}
+.flip{grid-template-columns:minmax(0,27rem) 1fr}
+.flip img{order:-1}
+dl{margin:1.75rem 0 0}
+dt{font-weight:650}
+dd{margin:0 0 1.1rem;max-width:58ch}
+.swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(6.4rem,1fr));gap:.6rem;margin-top:1.75rem}
+.swatches button{border:2px solid #e6dcdf;background:#fff;color:inherit;border-radius:.8rem;padding:.35rem .35rem .4rem;font-size:.92rem}
+.swatches button::before{content:"";display:block;height:2.6rem;border-radius:.5rem;background:var(--s);margin-bottom:.35rem}
+.swatches [aria-pressed=true]{border-color:var(--link)}
+.scroll{overflow-x:auto;margin-top:1.75rem}
+table{border-collapse:collapse;width:100%;min-width:40rem}
+th,td{text-align:left;vertical-align:top;padding:.8rem 1.5rem .8rem 0;border-bottom:1px solid #e6dcdf}
+thead th{font-size:1.15rem}
+tbody th{font-weight:400;width:34%}
+td:nth-child(2){font-weight:600}
+.limits{columns:2 22rem;column-gap:4rem}
+.limits div{break-inside:avoid}
+.join{margin-top:clamp(5rem,11vw,8.5rem);padding:clamp(3.5rem,8vw,6rem) max(clamp(1.25rem,5vw,3rem),calc((100% - 70rem)/2));background:linear-gradient(135deg,var(--a),var(--b));color:var(--on)}
+.join ul{columns:2 22rem;column-gap:4rem;padding:0;list-style:none;margin:2rem 0}
+.join li{break-inside:avoid;margin-bottom:1.1rem;max-width:56ch}
+.join strong{display:block}
+.actions{display:flex;flex-wrap:wrap;gap:1rem 1.75rem;align-items:center}
+.actions a:last-child{color:inherit}
+footer{max-width:76rem;margin:auto;padding:2.5rem clamp(1.25rem,5vw,3rem) 3.5rem;font-size:.95rem;color:#5b4c51}
+#marks{position:absolute;inset:0 0 auto 0;height:0;z-index:20;pointer-events:none}
+.badge,.tag{position:absolute;background:linear-gradient(135deg,var(--a),var(--b));color:var(--on);border:2px solid #fff;font-weight:700;box-shadow:0 .2rem .7rem rgb(0 0 0/.35)}
+.badge{min-width:1.75rem;height:1.75rem;line-height:1.5rem;text-align:center;border-radius:.5rem;font-size:.95rem;padding:0 .3rem;translate:-40% -40%}
+.tag{left:50%;translate:-50% 0;border-radius:.9rem;padding:.6rem 1.1rem;font-size:1.3rem;max-width:80vw;overflow-wrap:anywhere}
+dialog{border:0;border-radius:1.1rem;padding:1.4rem;width:min(26rem,calc(100vw - 2rem));background:#1d181a;color:#fff;box-shadow:0 2rem 5rem rgb(0 0 0/.5)}
+dialog::backdrop{background:rgb(20 0 6/.45)}
+dialog .who{display:flex;align-items:center;gap:.5rem;font-weight:650}
+dialog .who svg{width:1.6rem;border-radius:.45rem;background:linear-gradient(135deg,var(--a),var(--b));color:var(--on)}
+dialog svg path{stroke:currentColor;fill:none}dialog svg path+path{fill:currentColor}
+dialog .who span{margin-left:auto;font-weight:400;color:#cfc4c7}
+dialog h3{font-size:1.35rem;margin-bottom:.3rem}
+dialog form>div{display:flex;justify-content:space-between;margin-top:1.6rem}
+dialog button{border:0;border-radius:.7rem;padding:.6rem 1.1rem;background:#3a3235;color:#fff;font-weight:650}
+dialog button.run{width:auto;height:auto;background:linear-gradient(135deg,var(--a),var(--b));color:var(--on)}
+@media(max-width:60rem){.stage,.split,.flip{grid-template-columns:minmax(0,1fr)}.flip img{order:0}.split img{max-width:min(26rem,100%)}nav{gap:.25rem 1.1rem}.brand{width:100%}h1{padding-top:2rem}}
+@media(prefers-reduced-motion:no-preference){.badge,.tag{animation:pop .18s ease-out backwards}@keyframes pop{from{scale:.4;opacity:0}}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header class="hero">
+  <nav aria-label="Main">
+    <a class="brand" href="#top" id="top"><svg viewBox="0 0 128 128" aria-hidden="true"><path d="M101.3 56.7A38 38 0 1 1 71.3 26.7" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" />
+  <path d="M92.0 36.0L42.0 56.0L66.0 62.0L72.0 86.0Z" fill="#fff" stroke="#fff" stroke-width="5" stroke-linejoin="round" />
+</svg>Skydriver</a>
+    <a href="#connect">Connections</a>
+    <a href="#before">Before you install</a>
+    <a href="#contribute">Contribute</a>
+    <a href="https://github.com/BAISESYSTEMS/skydriver">GitHub</a>
+    <a href="de/" hreflang="de" lang="de">Deutsch</a>
+  </nav>
+  <h1>Tell your computer what to&nbsp;do.</h1>
+  <div class="stage">
+    <div class="try">
+      <form class="bar" id="bar">
+        <span class="logo"><svg viewBox="0 0 128 128" aria-hidden="true"><path d="M101.3 56.7A38 38 0 1 1 71.3 26.7" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" />
+  <path d="M92.0 36.0L42.0 56.0L66.0 62.0L72.0 86.0Z" fill="#fff" stroke="#fff" stroke-width="5" stroke-linejoin="round" />
+</svg></span>
+        <span class="field">
+          <label class="sr" for="say">Command</label>
+          <input id="say" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Ask Skydriver…">
+          <output id="reply" for="say">This bar works on this page. Try it.</output>
+        </span>
+        <button class="run" aria-label="Run command"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
+      </form>
+      <p class="chips"><span>Try</span>
+          <button type="button" data-say="show numbers">show numbers</button>
+          <button type="button" data-say="click 2">click 2</button>
+          <button type="button" data-say="theme violet">theme violet</button>
+          <button type="button" data-say="label Hello">label Hello</button></p>
+    </div>
+    <div class="pitch">
+      <p>Skydriver is a small bar on your desktop. Type or say a task, and it opens apps, clicks and types for you. Free and open source.</p>
+      <a class="get" href="https://github.com/BAISESYSTEMS/skydriver/releases/download/v0.8.0/Skydriver-0.8.0-Setup.exe">Download for Windows</a>
+      <p class="fine">Version 0.8.0, 388 MB, Windows 10 or 11 (64-bit). Not signed yet, so Windows will warn you.</p>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section id="connect" class="split">
+    <div>
+      <h2>Use the plan you already have</h2>
+      <p>Pick a connection in Settings. Nothing is sent to us, because there is no Skydriver server.</p>
+      <dl>
+            <div><dt>ChatGPT</dt><dd>Sign in with your own account. The Codex program it needs is included.</dd></div>
+            <div><dt>Claude</dt><dd>Skydriver starts the Claude Code you installed and signed in to yourself. It never sees that sign-in.</dd></div>
+            <div><dt>API keys</dt><dd>Gemini Live, OpenAI, Claude, OpenRouter, TrustedRouter, Vercel AI Gateway, DeepSeek or any OpenAI-compatible server.</dd></div>
+            <div><dt>On your computer</dt><dd>Ollama or MonstarX Studio for vision. Whisper for speech is included and starts only when needed.</dd></div>
+      </dl>
+    </div>
+    <img src="img/connection-en.webp" width="960" height="1184" alt="Skydriver settings with Claude subscription selected as the provider">
+  </section>
+
+  <section class="split flip">
+    <div>
+      <h2>It asks before it acts</h2>
+      <p>On a new installation, the model’s clicks, typing and most shortcuts wait for your approval. You can loosen that for clicks only, or turn it off. Then a misread screen can lead to a wrong click.</p>
+      <p>To stop at any moment, press Esc or shake the mouse four times. A token budget per task pauses long jobs before they get expensive.</p>
+    </div>
+    <img src="img/control-en.webp" width="960" height="1342" loading="lazy" alt="Control settings with action approval set to ask for every action and a token budget per task">
+  </section>
+
+  <section class="split" id="themes">
+    <div>
+      <h2>Nine colours, or your own two</h2>
+      <p>Choose one here and this page changes with it. In the app, the bar, the markers, the approval window and the tray icon follow.</p>
+      <div class="swatches" role="group" aria-label="Colour theme">
+          <button type="button" data-theme="red" aria-pressed="true" style="--s:linear-gradient(135deg,#f4434f,#8f0a2c)">Red</button>
+          <button type="button" data-theme="orange" aria-pressed="false" style="--s:linear-gradient(135deg,#ff9d42,#b02c06)">Orange</button>
+          <button type="button" data-theme="yellow" aria-pressed="false" style="--s:linear-gradient(135deg,#ffe066,#eb9a05)">Yellow</button>
+          <button type="button" data-theme="green" aria-pressed="false" style="--s:linear-gradient(135deg,#43d08a,#0a6144)">Green</button>
+          <button type="button" data-theme="teal" aria-pressed="false" style="--s:linear-gradient(135deg,#37d3cf,#0c5878)">Teal</button>
+          <button type="button" data-theme="blue" aria-pressed="false" style="--s:linear-gradient(135deg,#4ea6ff,#1a3bbd)">Blue</button>
+          <button type="button" data-theme="violet" aria-pressed="false" style="--s:linear-gradient(135deg,#a472ff,#4a1b96)">Violet</button>
+          <button type="button" data-theme="pink" aria-pressed="false" style="--s:linear-gradient(135deg,#ff5cb3,#a00b68)">Pink</button>
+          <button type="button" data-theme="rose" aria-pressed="false" style="--s:linear-gradient(135deg,#ffc9d3,#dc7a94)">Rose</button>
+      </div>
+    </div>
+    <img id="themeShot" src="img/theme-red-en.webp" width="960" height="1136" loading="lazy" alt="Skydriver design settings in the chosen colour">
+  </section>
+
+  <section>
+    <h2>Skydriver and Opensky</h2>
+    <p>Skydriver is built on <a href="https://github.com/saadkamal/opensky">Opensky</a> by Saad Kamal and contributors. The desktop control, safety checks and most connections come from there. If you use a Mac or Linux, get Opensky.</p>
+    <div class="scroll" tabindex="0" role="region" aria-label="Skydriver and Opensky">
+      <table>
+        <thead><tr><td></td><th scope="col">Skydriver 0.8.0</th><th scope="col">Opensky 0.8.0</th></tr></thead>
+        <tbody>
+            <tr><th scope="row">Systems</th><td>Windows</td><td>Windows, Mac, Linux</td></tr>
+            <tr><th scope="row">Signed download</th><td>Not yet</td><td>Windows and Mac</td></tr>
+            <tr><th scope="row">Updates</th><td>New installer by hand</td><td>Built in</td></tr>
+            <tr><th scope="row">Claude plan through Claude Code</th><td>Yes</td><td>No</td></tr>
+            <tr><th scope="row">Codex and Whisper</th><td>Included</td><td>Installed separately</td></tr>
+            <tr><th scope="row">Interface languages</th><td>English, German, Korean, Chinese</td><td>English, Korean, Chinese</td></tr>
+            <tr><th scope="row">Token counter and budget per task</th><td>Yes</td><td>No</td></tr>
+            <tr><th scope="row">Pause a task and continue it</th><td>Yes, until you quit the app</td><td>No</td></tr>
+            <tr><th scope="row">Colour themes</th><td>Nine, plus your own gradient</td><td>No</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="before">
+    <h2>Before you install</h2>
+    <dl class="limits">
+          <div><dt>Windows will warn you</dt><dd>The installer isn’t signed. SmartScreen shows a warning, and Smart App Control on Windows 11 can block it completely. Compare the SHA-256 value on the release page before you run it.</dd></div>
+          <div><dt>Your provider sees your screen</dt><dd>For tasks that need a model, Skydriver sends screenshots to the provider you chose. Close private windows first, or use a local model.</dd></div>
+          <div><dt>This is an early release</dt><dd>The automated tests pass, but the packaged app has only been started on the PC it was built on. Nobody has tried the installer on a fresh PC yet. Please report what breaks on yours.</dd></div>
+          <div><dt>The Claude plan connection is a grey area</dt><dd>Anthropic <a href="https://code.claude.com/docs/en/legal-and-compliance">restricts apps</a> that run on people’s Claude plans and recommends API keys for developers. Skydriver only starts the Claude Code you installed yourself. Whether that is allowed isn’t spelled out. If you want to be sure, use an API key. The connection also relies on an undocumented part of Claude Code, so an update can break it.</dd></div>
+    </dl>
+  </section>
+</main>
+
+<section id="contribute" class="join">
+  <h2>Help build it</h2>
+  <p>Skydriver is open to everyone, under the MIT license. These are the things it needs most.</p>
+  <ul>
+          <li><strong>Try it on your PC.</strong> Other screen sizes, several displays and older laptops are all untested.</li>
+          <li><strong>Bring it to Mac and Linux.</strong> The settings for both builds exist. Nobody has run them yet.</li>
+          <li><strong>Get the installer signed.</strong> If you know code signing for open-source projects, we’d like your advice.</li>
+          <li><strong>Translate it.</strong> Every text sits in one file per language. German shows how it’s done.</li>
+          <li><strong>Check the approval rules.</strong> Find a way to make it act without asking, then tell us privately.</li>
+          <li><strong>Design it.</strong> Layouts, icons and themes are open for proposals.</li>
+  </ul>
+  <p class="actions"><a class="get" href="https://github.com/BAISESYSTEMS/skydriver/issues">Pick an issue</a> <a href="https://github.com/BAISESYSTEMS/skydriver/blob/main/CONTRIBUTING.md">Read the contributing guide</a></p>
+</section>
+
+<footer>
+  <p>MIT license. Based on <a href="https://github.com/saadkamal/opensky">Opensky</a>, copyright Saad Kamal and Opensky contributors. Independent of OpenAI, Anthropic and the Opensky maintainers.</p>
+  <p>This page sets no cookies and has no tracking. GitHub hosts it and receives your IP address. The bar above runs only in your browser.</p>
+</footer>
+
+<dialog id="review" aria-labelledby="reviewAction">
+  <form method="dialog">
+    <p class="who"><svg viewBox="0 0 128 128" aria-hidden="true"><path d="M101.3 56.7A38 38 0 1 1 71.3 26.7" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" />
+  <path d="M92.0 36.0L42.0 56.0L66.0 62.0L72.0 86.0Z" fill="#fff" stroke="#fff" stroke-width="5" stroke-linejoin="round" />
+</svg>Skydriver <span>Review this action</span></p>
+    <h3 id="reviewAction">Click</h3>
+    <p id="reviewTarget"></p>
+    <div><button value="cancel">Cancel</button><button value="allow" class="run">Allow once</button></div>
+  </form>
+</dialog>
+<div id="marks" aria-hidden="true"></div>
+<script>const colors={"red":{"a":"#da3446","b":"#8f0a2c","on":"#ffffff","link":"#c2273e"},"orange":{"a":"#c84e18","b":"#b02c06","on":"#ffffff","link":"#bb3c0e"},"yellow":{"a":"#ffe066","b":"#eb9a05","on":"#342201","link":"#8d5c03"},"green":{"a":"#1c855a","b":"#0a6144","on":"#ffffff","link":"#167752"},"teal":{"a":"#1a7f94","b":"#0c5878","on":"#ffffff","link":"#15718a"},"blue":{"a":"#3471de","b":"#1a3bbd","on":"#ffffff","link":"#2c61d4"},"violet":{"a":"#8958e0","b":"#4a1b96","on":"#ffffff","link":"#7747cb"},"pink":{"a":"#d0348e","b":"#a00b68","on":"#ffffff","link":"#bf2580"},"rose":{"a":"#ffc9d3","b":"#dc7a94","on":"#301b21","link":"#965365"}},t={"chips":["show numbers","click 2","theme violet","label Hello"],"themes":{"red":"Red","orange":"Orange","yellow":"Yellow","green":"Green","teal":"Teal","blue":"Blue","violet":"Violet","pink":"Pink","rose":"Rose"},"numbered":"{n} controls numbered. Now type “click 2”.","first":"Type “show numbers” first.","noNumber":"There is no control with that number.","hidden":"Numbers hidden.","cancelled":"Cancelled. Nothing was clicked.","clicked":"Clicked “{name}”.","themed":"{name} it is. In the app you’ll find this under Design.","noTheme":"Try red, orange, yellow, green, teal, blue, violet, pink or rose.","labelled":"Label drawn. Press Esc to remove it.","scrolled":"Scrolled.","empty":"Type a command first.","unknown":"This demo only knows a few commands. The app sends anything else to the model you chose."},root="",lang="en";
+// A small stand-in for the app. It only acts on this page and sends nothing.
+const $ = (id) => document.getElementById(id);
+const say = $("say"), reply = $("reply"), marks = $("marks");
+let targets = [];
+function clear() { targets = []; marks.textContent = ""; }
+function mark(kind, text, x, y) {
+  const el = document.createElement("span");
+  el.className = kind; el.textContent = text;
+  if (x != null) el.style.left = x + "px";
+  el.style.top = y + "px";
+  marks.append(el); return el;
+}
+function name(el) { return (el.getAttribute("aria-label") || el.textContent).trim().replace(/\s+/g, " "); }
+function numbers() {
+  clear();
+  const found = [...document.querySelectorAll("a, button")].filter((el) => {
+    const r = el.getBoundingClientRect();
+    return r.width && r.top >= 0 && r.bottom <= innerHeight && !el.closest("#bar, dialog");
+  });
+  targets = found;
+  found.forEach((el, i) => {
+    const r = el.getBoundingClientRect();
+    const b = mark("badge", i + 1, Math.max(14, r.left + scrollX), r.top + scrollY);
+    b.style.animationDelay = i * 15 + "ms";
+  });
+  return t.numbered.replace("{n}", found.length);
+}
+function theme(id) {
+  const c = colors[id], s = document.documentElement.style;
+  s.setProperty("--a", c.a); s.setProperty("--b", c.b); s.setProperty("--on", c.on); s.setProperty("--link", c.link);
+  $("themeShot").src = root + "img/theme-" + id + "-" + lang + ".webp";
+  for (const b of document.querySelectorAll("[data-theme]")) b.setAttribute("aria-pressed", b.dataset.theme === id);
+  return t.themed.replace("{name}", t.themes[id]);
+}
+async function pick(n) {
+  const el = targets[n - 1];
+  if (!el) return targets.length ? t.noNumber : t.first;
+  $("reviewTarget").textContent = "#" + n + " · " + name(el);
+  const box = $("review");
+  box.returnValue = "cancel";
+  box.showModal();
+  const choice = await new Promise((done) => box.addEventListener("close", () => done(box.returnValue), { once: true }));
+  clear();
+  if (choice !== "allow") return t.cancelled;
+  setTimeout(() => el.click(), 60);
+  return t.clicked.replace("{name}", name(el));
+}
+async function run(text) {
+  const q = text.trim().toLowerCase().replace(/[.!?]$/, "");
+  let m;
+  if (/^(show numbers|zeige? (die )?nummern)$/.test(q)) return numbers();
+  if (/^(hide numbers|nummern ausblenden)$/.test(q)) { clear(); return t.hidden; }
+  if ((m = /^(?:click|klicke?)(?: auf)?(?: nummer)? (\d+)$/.exec(q))) return pick(+m[1]);
+  if ((m = /^(?:theme|farbe|colou?r) (\S+)$/.exec(q))) {
+    const id = Object.keys(colors).find((k) => k === m[1] || t.themes[k].toLowerCase() === m[1]);
+    return id ? theme(id) : t.noTheme;
+  }
+  if ((m = /^label (.{1,60})$/i.exec(text.trim()))) {
+    clear(); mark("tag", m[1], null, scrollY + innerHeight * 0.3); return t.labelled;
+  }
+  if ((m = /^(?:scroll|scrolle?) (down|up|runter|nach unten|hoch|nach oben)$/.exec(q))) {
+    clear(); scrollBy({ top: (/down|unten|runter/.test(m[1]) ? 0.8 : -0.8) * innerHeight }); return t.scrolled;
+  }
+  return q ? t.unknown : t.empty;
+}
+async function send(text) { say.value = ""; reply.textContent = await run(text); }
+$("bar").addEventListener("submit", (e) => { e.preventDefault(); send(say.value); });
+for (const b of document.querySelectorAll("[data-say]")) b.addEventListener("click", () => send(b.dataset.say));
+for (const b of document.querySelectorAll("[data-theme]")) b.addEventListener("click", () => theme(b.dataset.theme));
+addEventListener("resize", clear);
+addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("review").open) clear(); });
+</script>
+</body>
+</html>
