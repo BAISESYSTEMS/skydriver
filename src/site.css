@@ -42,6 +42,7 @@ main>section{padding-block:clamp(4rem,10vw,7.5rem) 0}
 .split{display:grid;grid-template-columns:1fr minmax(0,27rem);gap:2.5rem clamp(2.5rem,8vw,7rem);align-items:center}
 .flip{grid-template-columns:minmax(0,27rem) 1fr}
 .flip img{order:-1}
+.film video{display:block;width:100%;height:auto;border-radius:.6rem;background:#2a0712}
 dl{margin:1.75rem 0 0}
 dt{font-weight:650}
 dd{margin:0 0 1.1rem;max-width:58ch}

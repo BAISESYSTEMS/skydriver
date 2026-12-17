@@ -60,6 +60,7 @@ main>section{padding-block:clamp(4rem,10vw,7.5rem) 0}
 .split{display:grid;grid-template-columns:1fr minmax(0,27rem);gap:2.5rem clamp(2.5rem,8vw,7rem);align-items:center}
 .flip{grid-template-columns:minmax(0,27rem) 1fr}
 .flip img{order:-1}
+.film video{display:block;width:100%;height:auto;border-radius:.6rem;background:#2a0712}
 dl{margin:1.75rem 0 0}
 dt{font-weight:650}
 dd{margin:0 0 1.1rem;max-width:58ch}
@@ -142,6 +143,14 @@ dialog button.run{width:auto;height:auto;background:linear-gradient(135deg,var(-
 </header>
 
 <main>
+  <section class="film">
+    <h2>Find a cabin, do the maths, reserve it</h2>
+    <video controls playsinline preload="none" width="1920" height="1080" poster="demo/poster-en.jpg" aria-label="Silent demo film with subtitles, 40 seconds. Someone asks Skydriver to open Chrome and the calculator, find the cabin with a sauna, split the price of three nights between four people and reserve it. Skydriver asks before it clicks Reserve.">
+      <source src="demo/skydriver-en.mp4" type="video/mp4">
+    </video>
+    <p class="fine">A staged film with subtitles and no sound. The desktop, the website, the answers and the timing are simulated. The Skydriver bar and windows are the app’s own.</p>
+  </section>
+
   <section id="connect" class="split">
     <div>
       <h2>Use the plan you already have</h2>

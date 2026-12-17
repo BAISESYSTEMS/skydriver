@@ -60,6 +60,7 @@ main>section{padding-block:clamp(4rem,10vw,7.5rem) 0}
 .split{display:grid;grid-template-columns:1fr minmax(0,27rem);gap:2.5rem clamp(2.5rem,8vw,7rem);align-items:center}
 .flip{grid-template-columns:minmax(0,27rem) 1fr}
 .flip img{order:-1}
+.film video{display:block;width:100%;height:auto;border-radius:.6rem;background:#2a0712}
 dl{margin:1.75rem 0 0}
 dt{font-weight:650}
 dd{margin:0 0 1.1rem;max-width:58ch}
@@ -142,6 +143,14 @@ dialog button.run{width:auto;height:auto;background:linear-gradient(135deg,var(-
 </header>
 
 <main>
+  <section class="film">
+    <h2>Hütte finden, ausrechnen, reservieren</h2>
+    <video controls playsinline preload="none" width="1920" height="1080" poster="../demo/poster-de.jpg" aria-label="Stummer Demofilm mit Untertiteln, 40 Sekunden. Jemand bittet Skydriver, Chrome und den Rechner zu öffnen, die Hütte mit der Sauna zu finden, den Preis für drei Nächte durch vier zu teilen und sie zu reservieren. Vor dem Klick auf Reservieren fragt Skydriver nach.">
+      <source src="../demo/skydriver-de.mp4" type="video/mp4">
+    </video>
+    <p class="fine">Ein nachgestellter Film mit Untertiteln, ohne Ton. Desktop, Website, Antworten und Tempo sind simuliert. Leiste und Fenster stammen aus der echten App.</p>
+  </section>
+
   <section id="connect" class="split">
     <div>
       <h2>Nutze das Abo, das du schon hast</h2>

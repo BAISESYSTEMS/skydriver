@@ -1,6 +1,6 @@
 // Builds index.html (English) and de/index.html. Usage: node build.js <repo> <out>
 const fs = require("fs"), path = require("path");
-const [repo, out] = process.argv.slice(2);
+const [repo, out] = process.argv.slice(2).map((p) => path.resolve(p));
 const { palette, themes } = require(path.join(repo, "app/theme"));
 const T = require("./texts.js");
 const version = "0.8.0";

@@ -52,6 +52,14 @@
 </header>
 
 <main>
+  <section class="film">
+    <h2>{{filmTitle}}</h2>
+    <video controls playsinline preload="none" width="1920" height="1080" poster="{{root}}demo/poster-{{lang}}.jpg" aria-label="{{filmLabel}}">
+      <source src="{{root}}demo/skydriver-{{lang}}.mp4" type="video/mp4">
+    </video>
+    <p class="fine">{{filmNote}}</p>
+  </section>
+
   <section id="connect" class="split">
     <div>
       <h2>{{connectTitle}}</h2>

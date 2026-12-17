@@ -12,6 +12,9 @@ module.exports = {
     tryLabel: "Try",
     lead: "Skydriver is a small bar on your desktop. Type or say a task, and it opens apps, clicks and types for you. Free and open source.",
     download: "Download for Windows", downloadNote: "Version 0.8.0, 388 MB, Windows 10 or 11 (64-bit). Not signed yet, so Windows will warn you.",
+    filmTitle: "Find a cabin, do the maths, reserve it",
+    filmLabel: "Silent demo film with subtitles, 40 seconds. Someone asks Skydriver to open Chrome and the calculator, find the cabin with a sauna, split the price of three nights between four people and reserve it. Skydriver asks before it clicks Reserve.",
+    filmNote: "A staged film with subtitles and no sound. The desktop, the website, the answers and the timing are simulated. The Skydriver bar and windows are the app’s own.",
     connectTitle: "Use the plan you already have",
     connectText: "Pick a connection in Settings. Nothing is sent to us, because there is no Skydriver server.",
     connect: [
@@ -83,6 +86,9 @@ module.exports = {
     tryLabel: "Probier",
     lead: "Skydriver ist eine kleine Leiste auf deinem Desktop. Du tippst oder sagst eine Aufgabe, und Skydriver öffnet Apps, klickt und tippt für dich. Kostenlos und mit offenem Quellcode.",
     download: "Für Windows herunterladen", downloadNote: "Version 0.8.0, 388 MB, Windows 10 oder 11 (64 Bit). Noch nicht signiert, deshalb warnt Windows.",
+    filmTitle: "Hütte finden, ausrechnen, reservieren",
+    filmLabel: "Stummer Demofilm mit Untertiteln, 40 Sekunden. Jemand bittet Skydriver, Chrome und den Rechner zu öffnen, die Hütte mit der Sauna zu finden, den Preis für drei Nächte durch vier zu teilen und sie zu reservieren. Vor dem Klick auf Reservieren fragt Skydriver nach.",
+    filmNote: "Ein nachgestellter Film mit Untertiteln, ohne Ton. Desktop, Website, Antworten und Tempo sind simuliert. Leiste und Fenster stammen aus der echten App.",
     connectTitle: "Nutze das Abo, das du schon hast",
     connectText: "Die Verbindung wählst du in den Einstellungen. Bei uns kommt nichts an, denn es gibt keinen Skydriver-Server.",
     connect: [
