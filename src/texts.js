@@ -45,7 +45,7 @@ module.exports = {
     limits: [
       ["Windows will warn you", "The installer isn’t signed. SmartScreen shows a warning, and Smart App Control on Windows 11 can block it completely. Compare the SHA-256 value on the release page before you run it."],
       ["Your provider sees your screen", "For tasks that need a model, Skydriver sends screenshots to the provider you chose. Close private windows first, or use a local model."],
-      ["This is an early release", "The automated tests pass, but the packaged app has only been started on the PC it was built on. Nobody has tried the installer on a fresh PC yet. Please report what breaks on yours."],
+      ["This is an early release", "The automated tests pass, but so far it has only been installed on the PC it was built on. Please report what breaks on yours."],
       ["The Claude plan connection is a grey area", 'Anthropic <a href="https://code.claude.com/docs/en/legal-and-compliance">restricts apps</a> that run on people’s Claude plans and recommends API keys for developers. Skydriver only starts the Claude Code you installed yourself. Whether that is allowed isn’t spelled out. If you want to be sure, use an API key. The connection also relies on an undocumented part of Claude Code, so an update can break it.'],
     ],
     helpTitle: "Help build it",
@@ -116,7 +116,7 @@ module.exports = {
     limits: [
       ["Windows warnt dich", "Die Setup-Datei ist nicht signiert. SmartScreen zeigt eine Warnung, und die intelligente App-Steuerung von Windows 11 kann sie ganz blockieren. Vergleiche vor dem Start den SHA-256-Wert auf der Release-Seite."],
       ["Dein Anbieter sieht deinen Bildschirm", "Braucht eine Aufgabe ein Modell, schickt Skydriver Bildschirmfotos an den gewählten Anbieter. Schließe vorher private Fenster oder nimm ein lokales Modell."],
-      ["Das ist eine frühe Version", "Die automatischen Tests bestehen, aber die gepackte App wurde bisher nur auf dem PC gestartet, auf dem sie gebaut wurde. Auf einem frischen PC hat die Setup-Datei noch niemand ausprobiert. Bitte melde, was bei dir nicht klappt."],
+      ["Das ist eine frühe Version", "Die automatischen Tests bestehen, aber installiert wurde sie bisher nur auf dem PC, auf dem sie gebaut wurde. Bitte melde, was bei dir nicht klappt."],
       ["Beim Claude-Abo ist die Rechtslage offen", 'Anthropic <a href="https://code.claude.com/docs/en/legal-and-compliance">beschränkt Apps</a>, die über die Claude-Abos ihrer Nutzer laufen, und empfiehlt Entwicklern API-Schlüssel. Skydriver startet nur das Claude Code, das du selbst installiert hast. Ob das erlaubt ist, steht dort nicht ausdrücklich. Wer sichergehen will, nimmt einen API-Schlüssel. Die Verbindung nutzt außerdem einen nicht dokumentierten Teil von Claude Code, ein Update kann sie stören.'],
     ],
     helpTitle: "Bau mit",
